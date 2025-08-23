@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Eye, Heart, MessageSquare, TrendingUp, TrendingDown,
   Calendar, Clock, MapPin, Users, DollarSign, Target, Share2,
   Download, Filter, BarChart3, PieChart, LineChart, Activity,
-  User, CheckCircle, XCircle, AlertCircle, Crown, Edit, Package
+  User, CheckCircle, XCircle, AlertCircle, Crown, Edit, Package,
+  Zap, Star, Globe, Smartphone, Monitor, Tablet, MousePointer,
+  ArrowUpRight, ArrowDownRight, Sparkles, Award, Timer
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
@@ -18,6 +20,12 @@ export default function ListingAnalytics() {
   const [timeRange, setTimeRange] = useState('7d');
   const [activeTab, setActiveTab] = useState('overview');
   const [showEditForm, setShowEditForm] = useState(false);
+  const [animatedValues, setAnimatedValues] = useState({
+    views: 0,
+    likes: 0,
+    messages: 0,
+    conversionRate: 0
+  });
   const [editFormData, setEditFormData] = useState({
     title: '',
     description: '',
@@ -111,6 +119,90 @@ export default function ListingAnalytics() {
   // Use real listing if found, otherwise use demo data
   const currentListing = listing || demoListings.find(item => item.id === listingId);
 
+  // Generate analytics data based on listing
+  const analyticsData = {
+    totalViews: currentListing?.views || 0,
+    totalLikes: currentListing?.likes || 0,
+    totalMessages: currentListing?.messages || 0,
+    conversionRate: currentListing ? ((currentListing.messages / currentListing.views) * 100).toFixed(1) : '0',
+    avgViewDuration: '2m 34s',
+    bounceRate: '23%',
+    topTrafficSources: [
+      { source: 'Search', percentage: 45, count: Math.floor((currentListing?.views || 0) * 0.45), color: 'bg-blue-500' },
+      { source: 'Category Browse', percentage: 32, count: Math.floor((currentListing?.views || 0) * 0.32), color: 'bg-green-500' },
+      { source: 'Direct Link', percentage: 15, count: Math.floor((currentListing?.views || 0) * 0.15), color: 'bg-purple-500' },
+      { source: 'Social Share', percentage: 8, count: Math.floor((currentListing?.views || 0) * 0.08), color: 'bg-orange-500' }
+    ],
+    viewsOverTime: [
+      { date: '2024-01-15', views: 12, likes: 2, messages: 1 },
+      { date: '2024-01-16', views: 18, likes: 3, messages: 2 },
+      { date: '2024-01-17', views: 25, likes: 4, messages: 2 },
+      { date: '2024-01-18', views: 31, likes: 5, messages: 3 },
+      { date: '2024-01-19', views: 28, likes: 3, messages: 2 },
+      { date: '2024-01-20', views: 35, likes: 6, messages: 4 },
+      { date: '2024-01-21', views: 42, likes: 8, messages: 5 },
+      { date: '2024-01-22', views: 43, likes: 7, messages: 3 }
+    ],
+    deviceBreakdown: [
+      { device: 'Mobile', percentage: 68, icon: Smartphone, color: 'text-blue-600' },
+      { device: 'Desktop', percentage: 24, icon: Monitor, color: 'text-green-600' },
+      { device: 'Tablet', percentage: 8, icon: Tablet, color: 'text-purple-600' }
+    ],
+    demographics: {
+      universities: [
+        { name: 'Seoul National University', percentage: 35, color: 'bg-blue-500' },
+        { name: 'Yonsei University', percentage: 28, color: 'bg-green-500' },
+        { name: 'Korea University', percentage: 22, color: 'bg-red-500' },
+        { name: 'KAIST', percentage: 15, color: 'bg-purple-500' }
+      ],
+      interests: [
+        { category: 'Electronics', percentage: 45, color: 'bg-indigo-500' },
+        { category: 'Study Materials', percentage: 25, color: 'bg-emerald-500' },
+        { category: 'Gaming', percentage: 20, color: 'bg-orange-500' },
+        { category: 'Lifestyle', percentage: 10, color: 'bg-pink-500' }
+      ]
+    },
+    hourlyActivity: [
+      { hour: '00', activity: 5 }, { hour: '01', activity: 3 }, { hour: '02', activity: 2 },
+      { hour: '03', activity: 1 }, { hour: '04', activity: 1 }, { hour: '05', activity: 2 },
+      { hour: '06', activity: 8 }, { hour: '07', activity: 15 }, { hour: '08', activity: 22 },
+      { hour: '09', activity: 28 }, { hour: '10', activity: 35 }, { hour: '11', activity: 42 },
+      { hour: '12', activity: 48 }, { hour: '13', activity: 45 }, { hour: '14', activity: 38 },
+      { hour: '15', activity: 32 }, { hour: '16', activity: 28 }, { hour: '17', activity: 25 },
+      { hour: '18', activity: 30 }, { hour: '19', activity: 35 }, { hour: '20', activity: 40 },
+      { hour: '21', activity: 38 }, { hour: '22', activity: 25 }, { hour: '23', activity: 12 }
+    ]
+  };
+
+  // Animate numbers on mount
+  useEffect(() => {
+    if (currentListing) {
+      const duration = 2000;
+      const steps = 60;
+      const stepDuration = duration / steps;
+      
+      let currentStep = 0;
+      const timer = setInterval(() => {
+        currentStep++;
+        const progress = currentStep / steps;
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        
+        setAnimatedValues({
+          views: Math.floor(currentListing.views * easeOut),
+          likes: Math.floor((currentListing.likes || 0) * easeOut),
+          messages: Math.floor(currentListing.messages * easeOut),
+          conversionRate: parseFloat((parseFloat(analyticsData.conversionRate) * easeOut).toFixed(1))
+        });
+        
+        if (currentStep >= steps) {
+          clearInterval(timer);
+        }
+      }, stepDuration);
+      
+      return () => clearInterval(timer);
+    }
+  }, [currentListing, analyticsData.conversionRate]);
+
   if (!currentListing) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-8">
@@ -127,54 +219,12 @@ export default function ListingAnalytics() {
     );
   }
 
-  // Generate analytics data based on listing
-  const analyticsData = {
-    totalViews: currentListing.views,
-    totalLikes: currentListing.likes || 0,
-    totalMessages: currentListing.messages,
-    conversionRate: ((currentListing.messages / currentListing.views) * 100).toFixed(1),
-    avgViewDuration: '2m 34s',
-    bounceRate: '23%',
-    topTrafficSources: [
-      { source: 'Search', percentage: 45, count: Math.floor(currentListing.views * 0.45) },
-      { source: 'Category Browse', percentage: 32, count: Math.floor(currentListing.views * 0.32) },
-      { source: 'Direct Link', percentage: 15, count: Math.floor(currentListing.views * 0.15) },
-      { source: 'Social Share', percentage: 8, count: Math.floor(currentListing.views * 0.08) }
-    ],
-    viewsOverTime: [
-      { date: '2024-01-15', views: 12 },
-      { date: '2024-01-16', views: 18 },
-      { date: '2024-01-17', views: 25 },
-      { date: '2024-01-18', views: 31 },
-      { date: '2024-01-19', views: 28 },
-      { date: '2024-01-20', views: 35 },
-      { date: '2024-01-21', views: 42 },
-      { date: '2024-01-22', views: 43 }
-    ],
-    demographics: {
-      universities: [
-        { name: 'Seoul National University', percentage: 35 },
-        { name: 'Yonsei University', percentage: 28 },
-        { name: 'Korea University', percentage: 22 },
-        { name: 'KAIST', percentage: 15 }
-      ],
-      interests: [
-        { category: 'Electronics', percentage: 45 },
-        { category: 'Study Materials', percentage: 25 },
-        { category: 'Gaming', percentage: 20 },
-        { category: 'Lifestyle', percentage: 10 }
-      ]
-    }
-  };
-
   const handleMarkAsSold = () => {
     if (listing && user) {
-      // Update the real listing in context
       updateItem(listing.id, { status: 'sold' as any });
       alert('Item marked as sold successfully!');
       navigate('/profile');
     } else {
-      // For demo listings, just show confirmation
       alert('Demo item marked as sold! In a real app, this would update the database.');
       navigate('/profile');
     }
@@ -194,7 +244,6 @@ export default function ListingAnalytics() {
 
   const handleSaveEdit = () => {
     if (listing && user) {
-      // Update the real listing in context
       updateItem(listing.id, {
         title: editFormData.title,
         description: editFormData.description,
@@ -204,31 +253,109 @@ export default function ListingAnalytics() {
       setShowEditForm(false);
       alert('Listing updated successfully!');
     } else {
-      // For demo listings, just show confirmation
       setShowEditForm(false);
       alert('Demo listing updated! In a real app, this would update the database.');
     }
   };
 
-  const StatCard = ({ title, value, change, icon: Icon, color = 'blue' }: any) => (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+  const AdvancedStatCard = ({ title, value, change, icon: Icon, color = 'blue', gradient, animatedValue }: any) => (
+    <div className={`relative overflow-hidden rounded-2xl p-6 ${gradient} shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1`}>
+      <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
+        <Icon className="w-full h-full" />
+      </div>
+      <div className="relative z-10">
+        <div className="flex items-center justify-between mb-4">
+          <div className={`p-3 rounded-xl bg-white/20 backdrop-blur-sm`}>
+            <Icon className="h-6 w-6 text-white" />
+          </div>
           {change && (
-            <div className={`flex items-center mt-2 text-sm ${
-              change.startsWith('+') ? 'text-green-600' : 'text-red-600'
+            <div className={`flex items-center space-x-1 px-3 py-1 rounded-full text-sm font-medium ${
+              change.startsWith('+') 
+                ? 'bg-green-100/80 text-green-800' 
+                : 'bg-red-100/80 text-red-800'
             }`}>
-              {change.startsWith('+') ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
-              {change}
+              {change.startsWith('+') ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+              <span>{change}</span>
             </div>
           )}
         </div>
-        <div className={`p-3 rounded-full bg-${color}-100`}>
-          <Icon className={`h-6 w-6 text-${color}-600`} />
+        <p className="text-white/80 text-sm font-medium mb-1">{title}</p>
+        <p className="text-3xl font-bold text-white">
+          {animatedValue !== undefined ? animatedValue.toLocaleString() : value}
+        </p>
+      </div>
+    </div>
+  );
+
+  const CircularProgress = ({ percentage, size = 120, strokeWidth = 8, color = '#3B82F6' }: any) => {
+    const radius = (size - strokeWidth) / 2;
+    const circumference = radius * 2 * Math.PI;
+    const strokeDasharray = `${(percentage / 100) * circumference} ${circumference}`;
+    
+    return (
+      <div className="relative">
+        <svg width={size} height={size} className="transform -rotate-90">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            stroke="#E5E7EB"
+            strokeWidth={strokeWidth}
+            fill="none"
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            stroke={color}
+            strokeWidth={strokeWidth}
+            fill="none"
+            strokeDasharray={strokeDasharray}
+            strokeLinecap="round"
+            className="transition-all duration-1000 ease-out"
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-2xl font-bold text-gray-900">{percentage}%</span>
         </div>
       </div>
+    );
+  };
+
+  const AnimatedChart = ({ data, maxHeight = 100 }: any) => (
+    <div className="flex items-end justify-between h-32 space-x-1">
+      {data.map((item: any, index: number) => (
+        <div key={index} className="flex flex-col items-center space-y-2 flex-1">
+          <div 
+            className="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t-lg transition-all duration-1000 ease-out hover:from-blue-600 hover:to-blue-500 cursor-pointer"
+            style={{ 
+              height: `${(item.views / Math.max(...data.map((d: any) => d.views))) * maxHeight}px`,
+              animationDelay: `${index * 100}ms`
+            }}
+          />
+          <span className="text-xs text-gray-500 font-medium">
+            {new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' })}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const HeatmapChart = ({ data }: any) => (
+    <div className="grid grid-cols-12 gap-1">
+      {data.map((item: any, index: number) => (
+        <div
+          key={index}
+          className={`aspect-square rounded-sm transition-all duration-300 hover:scale-110 cursor-pointer ${
+            item.activity > 40 ? 'bg-blue-600' :
+            item.activity > 30 ? 'bg-blue-500' :
+            item.activity > 20 ? 'bg-blue-400' :
+            item.activity > 10 ? 'bg-blue-300' :
+            item.activity > 5 ? 'bg-blue-200' : 'bg-gray-200'
+          }`}
+          title={`${item.hour}:00 - ${item.activity} views`}
+        />
+      ))}
     </div>
   );
 
@@ -267,11 +394,11 @@ export default function ListingAnalytics() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-gray-50 min-h-screen">
       {/* Edit Form Modal */}
       {showEditForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900">Edit Listing</h2>
               <button
@@ -288,7 +415,7 @@ export default function ListingAnalytics() {
                   type="text"
                   value={editFormData.title}
                   onChange={e => setEditFormData({...editFormData, title: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 />
               </div>
               <div>
@@ -297,7 +424,7 @@ export default function ListingAnalytics() {
                   value={editFormData.description}
                   onChange={e => setEditFormData({...editFormData, description: e.target.value})}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -307,7 +434,7 @@ export default function ListingAnalytics() {
                     type="number"
                     value={editFormData.price}
                     onChange={e => setEditFormData({...editFormData, price: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   />
                 </div>
                 <div>
@@ -315,7 +442,7 @@ export default function ListingAnalytics() {
                   <select
                     value={editFormData.condition}
                     onChange={e => setEditFormData({...editFormData, condition: e.target.value as 'new' | 'used' | 'refurbished'})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   >
                     <option value="new">New</option>
                     <option value="used">Used</option>
@@ -326,13 +453,13 @@ export default function ListingAnalytics() {
               <div className="flex space-x-3 pt-4">
                 <button
                   onClick={handleSaveEdit}
-                  className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                  className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105"
                 >
                   Save Changes
                 </button>
                 <button
                   onClick={() => setShowEditForm(false)}
-                  className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="border border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 transition-all"
                 >
                   Cancel
                 </button>
@@ -343,85 +470,94 @@ export default function ListingAnalytics() {
       )}
 
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center space-x-4 mb-4">
+      <div className="mb-8">
+        <div className="flex items-center space-x-4 mb-6">
           <button
             onClick={() => navigate('/profile')}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
+            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors group"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
             <span>Back to Profile</span>
           </button>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-start space-x-4">
-            <img
-              src={currentListing.images[0]}
-              alt={currentListing.title}
-              className="h-20 w-20 rounded-lg object-cover"
-            />
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">{currentListing.title}</h1>
-              <div className="flex items-center space-x-4 text-sm text-gray-600">
-                <span>Listed on {currentListing.createdAt.toLocaleDateString()}</span>
-                <span>•</span>
-                <span className="capitalize">{currentListing.condition}</span>
-                <span>•</span>
-                <span>{currentListing.category}</span>
-                {currentListing.status === 'sold' && (
-                  <>
-                    <span>•</span>
-                    <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-50 to-purple-50 rounded-full -translate-y-32 translate-x-32 opacity-50"></div>
+          <div className="relative z-10">
+            <div className="flex items-start space-x-6">
+              <div className="relative">
+                <img
+                  src={currentListing.images[0]}
+                  alt={currentListing.title}
+                  className="h-24 w-24 rounded-2xl object-cover shadow-lg"
+                />
+                <div className="absolute -top-2 -right-2 bg-gradient-to-r from-green-400 to-green-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                  Live
+                </div>
+              </div>
+              <div className="flex-1">
+                <h1 className="text-3xl font-bold text-gray-900 mb-3">{currentListing.title}</h1>
+                <div className="flex items-center space-x-6 text-sm text-gray-600 mb-4">
+                  <div className="flex items-center space-x-2">
+                    <Calendar className="h-4 w-4" />
+                    <span>Listed {currentListing.createdAt.toLocaleDateString()}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Package className="h-4 w-4" />
+                    <span className="capitalize">{currentListing.condition}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Star className="h-4 w-4" />
+                    <span>{currentListing.category}</span>
+                  </div>
+                  {currentListing.status === 'sold' && (
+                    <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
                       SOLD
                     </span>
-                  </>
-                )}
+                  )}
+                </div>
+                <div className="flex items-center space-x-6 mb-6">
+                  <div className="text-2xl font-bold text-gray-900">
+                    {formatKRW(convertToKRW(currentListing.currentBid?.price || currentListing.price))}
+                  </div>
+                  {currentListing.currentBid && (
+                    <div className="flex items-center space-x-2 bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 px-4 py-2 rounded-full">
+                      <Crown className="h-4 w-4" />
+                      <span className="font-medium">Highest Bid</span>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center space-x-4 mt-3">
-                <span className="text-lg font-semibold text-gray-900">
-                  {formatKRW(convertToKRW(currentListing.currentBid?.price || currentListing.price))}
-                </span>
-                {currentListing.currentBid && (
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
-                    Current Bid
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="flex space-x-2">
-              <button
-                onClick={handleEditListing}
-                className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <Edit className="h-4 w-4" />
-                <span>Edit Listing</span>
-              </button>
-              {currentListing.status !== 'sold' && (
+              <div className="flex space-x-3">
                 <button
-                  onClick={handleMarkAsSold}
-                  className="flex items-center space-x-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                  onClick={handleEditListing}
+                  className="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105 shadow-lg"
                 >
-                  <Package className="h-4 w-4" />
-                  <span>Mark as Sold</span>
+                  <Edit className="h-4 w-4" />
+                  <span>Edit</span>
                 </button>
-              )}
-              <button className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
-                <Share2 className="h-4 w-4" />
-                <span>Share</span>
-              </button>
-              <button className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
-                <Download className="h-4 w-4" />
-                <span>Export</span>
-              </button>
+                {currentListing.status !== 'sold' && (
+                  <button
+                    onClick={handleMarkAsSold}
+                    className="flex items-center space-x-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-3 rounded-xl hover:from-green-700 hover:to-green-800 transition-all transform hover:scale-105 shadow-lg"
+                  >
+                    <Package className="h-4 w-4" />
+                    <span>Mark Sold</span>
+                  </button>
+                )}
+                <button className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-200 transition-all">
+                  <Share2 className="h-4 w-4" />
+                  <span>Share</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Time Range Selector */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex space-x-1 bg-gray-100 rounded-lg p-1">
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex space-x-1 bg-white rounded-xl p-1 shadow-sm border border-gray-200">
           {[
             { id: '7d', label: 'Last 7 days' },
             { id: '30d', label: 'Last 30 days' },
@@ -431,58 +567,62 @@ export default function ListingAnalytics() {
             <button
               key={range.id}
               onClick={() => setTimeRange(range.id)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              className={`px-6 py-3 rounded-lg text-sm font-medium transition-all ${
                 timeRange === range.id
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg transform scale-105'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               {range.label}
             </button>
           ))}
         </div>
-        <button className="flex items-center space-x-2 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+        <button className="flex items-center space-x-2 bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 transition-all shadow-sm">
           <Filter className="h-4 w-4" />
-          <span>Filters</span>
+          <span>Advanced Filters</span>
         </button>
       </div>
 
-      {/* Key Metrics */}
+      {/* Advanced Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <StatCard
+        <AdvancedStatCard
           title="Total Views"
           value={analyticsData.totalViews.toLocaleString()}
           change="+12.5%"
           icon={Eye}
-          color="blue"
+          gradient="bg-gradient-to-br from-blue-600 to-blue-700"
+          animatedValue={animatedValues.views}
         />
-        <StatCard
+        <AdvancedStatCard
           title="Likes"
           value={analyticsData.totalLikes.toLocaleString()}
           change="+8.3%"
           icon={Heart}
-          color="red"
+          gradient="bg-gradient-to-br from-red-500 to-pink-600"
+          animatedValue={animatedValues.likes}
         />
-        <StatCard
+        <AdvancedStatCard
           title="Messages"
           value={analyticsData.totalMessages.toLocaleString()}
           change="+15.2%"
           icon={MessageSquare}
-          color="green"
+          gradient="bg-gradient-to-br from-green-500 to-emerald-600"
+          animatedValue={animatedValues.messages}
         />
-        <StatCard
+        <AdvancedStatCard
           title="Conversion Rate"
           value={`${analyticsData.conversionRate}%`}
           change="+2.1%"
           icon={Target}
-          color="purple"
+          gradient="bg-gradient-to-br from-purple-600 to-indigo-700"
+          animatedValue={animatedValues.conversionRate}
         />
       </div>
 
       {/* Tab Navigation */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="border-b border-gray-200">
-          <nav className="flex space-x-8 px-6">
+      <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+        <div className="border-b border-gray-200 bg-gray-50">
+          <nav className="flex space-x-8 px-8">
             {[
               { id: 'overview', label: 'Overview', icon: BarChart3 },
               { id: 'audience', label: 'Audience', icon: Users },
@@ -492,13 +632,13 @@ export default function ListingAnalytics() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                className={`flex items-center space-x-2 py-6 px-1 border-b-2 font-medium text-sm transition-all ${
                   activeTab === tab.id
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-blue-500 text-blue-600 transform scale-105'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                <tab.icon className="h-4 w-4" />
+                <tab.icon className="h-5 w-5" />
                 <span>{tab.label}</span>
               </button>
             ))}
@@ -506,45 +646,94 @@ export default function ListingAnalytics() {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-8">
           {/* Overview Tab */}
           {activeTab === 'overview' && (
             <div className="space-y-8">
-              {/* Views Chart */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Views Over Time</h3>
-                <div className="bg-gray-50 rounded-lg p-6 h-64 flex items-center justify-center">
-                  <div className="text-center">
-                    <LineChart className="h-12 w-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-gray-600">Interactive chart showing daily views</p>
-                    <div className="mt-4 flex items-center justify-center space-x-8">
-                      {analyticsData.viewsOverTime.slice(-7).map((day, index) => (
-                        <div key={index} className="text-center">
-                          <div className={`h-16 w-4 bg-blue-500 rounded-t mb-2`} style={{height: `${(day.views / 50) * 64}px`}}></div>
-                          <span className="text-xs text-gray-500">{new Date(day.date).toLocaleDateString('en-US', { weekday: 'short' })}</span>
-                        </div>
-                      ))}
+              {/* Advanced Views Chart */}
+              <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 border border-gray-100">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-bold text-gray-900">Performance Analytics</h3>
+                  <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                      <span className="text-sm text-gray-600">Views</span>
                     </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                      <span className="text-sm text-gray-600">Engagement</span>
+                    </div>
+                  </div>
+                </div>
+                <AnimatedChart data={analyticsData.viewsOverTime} />
+              </div>
+
+              {/* Traffic Sources with Advanced Visualization */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 border border-gray-100">
+                  <h3 className="text-xl font-bold text-gray-900 mb-6">Traffic Sources</h3>
+                  <div className="space-y-4">
+                    {analyticsData.topTrafficSources.map((source, index) => (
+                      <div key={index} className="relative">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center space-x-3">
+                            <div className={`w-4 h-4 ${source.color} rounded-full`}></div>
+                            <span className="font-medium text-gray-900">{source.source}</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="font-bold text-gray-900">{source.percentage}%</span>
+                            <p className="text-sm text-gray-500">{source.count} views</p>
+                          </div>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div 
+                            className={`h-2 ${source.color} rounded-full transition-all duration-1000 ease-out`}
+                            style={{ width: `${source.percentage}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Device Breakdown */}
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 border border-gray-100">
+                  <h3 className="text-xl font-bold text-gray-900 mb-6">Device Breakdown</h3>
+                  <div className="space-y-6">
+                    {analyticsData.deviceBreakdown.map((device, index) => (
+                      <div key={index} className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4">
+                          <div className={`p-3 rounded-xl bg-gray-100 ${device.color}`}>
+                            <device.icon className="h-6 w-6" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-gray-900">{device.device}</p>
+                            <p className="text-sm text-gray-500">{device.percentage}% of traffic</p>
+                          </div>
+                        </div>
+                        <CircularProgress 
+                          percentage={device.percentage} 
+                          size={60} 
+                          strokeWidth={6}
+                          color={device.color === 'text-blue-600' ? '#3B82F6' : device.color === 'text-green-600' ? '#10B981' : '#8B5CF6'}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
 
-              {/* Traffic Sources */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Traffic Sources</h3>
-                <div className="space-y-3">
-                  {analyticsData.topTrafficSources.map((source, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                        <span className="font-medium text-gray-900">{source.source}</span>
-                      </div>
-                      <div className="flex items-center space-x-4">
-                        <span className="text-gray-600">{source.count} views</span>
-                        <span className="font-semibold text-gray-900">{source.percentage}%</span>
-                      </div>
-                    </div>
-                  ))}
+              {/* Activity Heatmap */}
+              <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 border border-gray-100">
+                <h3 className="text-xl font-bold text-gray-900 mb-6">Hourly Activity Heatmap</h3>
+                <p className="text-gray-600 mb-6">Peak viewing hours throughout the day</p>
+                <HeatmapChart data={analyticsData.hourlyActivity} />
+                <div className="flex items-center justify-between mt-4 text-sm text-gray-500">
+                  <span>12 AM</span>
+                  <span>6 AM</span>
+                  <span>12 PM</span>
+                  <span>6 PM</span>
+                  <span>11 PM</span>
                 </div>
               </div>
             </div>
@@ -555,26 +744,48 @@ export default function ListingAnalytics() {
             <div className="space-y-8">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Universities */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Universities</h3>
-                  <div className="space-y-3">
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
+                  <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center space-x-2">
+                    <Globe className="h-6 w-6 text-blue-600" />
+                    <span>Top Universities</span>
+                  </h3>
+                  <div className="space-y-4">
                     {analyticsData.demographics.universities.map((uni, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-medium text-gray-900">{uni.name}</span>
-                        <span className="text-blue-600 font-semibold">{uni.percentage}%</span>
+                      <div key={index} className="relative">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-gray-900">{uni.name}</span>
+                          <span className="font-bold text-blue-600">{uni.percentage}%</span>
+                        </div>
+                        <div className="w-full bg-white/50 rounded-full h-3">
+                          <div 
+                            className={`h-3 ${uni.color} rounded-full transition-all duration-1000 ease-out`}
+                            style={{ width: `${uni.percentage}%` }}
+                          ></div>
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* Interests */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Audience Interests</h3>
-                  <div className="space-y-3">
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border border-green-100">
+                  <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center space-x-2">
+                    <Sparkles className="h-6 w-6 text-green-600" />
+                    <span>Audience Interests</span>
+                  </h3>
+                  <div className="space-y-4">
                     {analyticsData.demographics.interests.map((interest, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-medium text-gray-900">{interest.category}</span>
-                        <span className="text-green-600 font-semibold">{interest.percentage}%</span>
+                      <div key={index} className="relative">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-gray-900">{interest.category}</span>
+                          <span className="font-bold text-green-600">{interest.percentage}%</span>
+                        </div>
+                        <div className="w-full bg-white/50 rounded-full h-3">
+                          <div 
+                            className={`h-3 ${interest.color} rounded-full transition-all duration-1000 ease-out`}
+                            style={{ width: `${interest.percentage}%` }}
+                          ></div>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -587,20 +798,38 @@ export default function ListingAnalytics() {
           {activeTab === 'engagement' && (
             <div className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-gray-50 rounded-lg p-6 text-center">
-                  <Heart className="h-8 w-8 text-red-500 mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">{analyticsData.totalLikes}</p>
-                  <p className="text-gray-600">Total Likes</p>
+                <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-2xl p-8 text-center border border-red-100">
+                  <div className="bg-white/50 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <Heart className="h-8 w-8 text-red-500" />
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900 mb-2">{analyticsData.totalLikes}</p>
+                  <p className="text-red-600 font-medium">Total Likes</p>
+                  <div className="mt-4 flex items-center justify-center space-x-1 text-sm text-green-600">
+                    <TrendingUp className="h-4 w-4" />
+                    <span>+8.3% this week</span>
+                  </div>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-6 text-center">
-                  <MessageSquare className="h-8 w-8 text-blue-500 mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">{analyticsData.totalMessages}</p>
-                  <p className="text-gray-600">Messages Received</p>
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 text-center border border-blue-100">
+                  <div className="bg-white/50 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <MessageSquare className="h-8 w-8 text-blue-500" />
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900 mb-2">{analyticsData.totalMessages}</p>
+                  <p className="text-blue-600 font-medium">Messages Received</p>
+                  <div className="mt-4 flex items-center justify-center space-x-1 text-sm text-green-600">
+                    <TrendingUp className="h-4 w-4" />
+                    <span>+15.2% this week</span>
+                  </div>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-6 text-center">
-                  <Clock className="h-8 w-8 text-green-500 mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">{analyticsData.avgViewDuration}</p>
-                  <p className="text-gray-600">Avg. View Duration</p>
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 text-center border border-green-100">
+                  <div className="bg-white/50 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <Timer className="h-8 w-8 text-green-500" />
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900 mb-2">{analyticsData.avgViewDuration}</p>
+                  <p className="text-green-600 font-medium">Avg. View Duration</p>
+                  <div className="mt-4 flex items-center justify-center space-x-1 text-sm text-green-600">
+                    <TrendingUp className="h-4 w-4" />
+                    <span>+5.7% this week</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -610,62 +839,86 @@ export default function ListingAnalytics() {
           {activeTab === 'revenue' && (
             <div className="space-y-8">
               {/* Revenue Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Current Price</h3>
-                  <p className="text-3xl font-bold text-green-600">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl p-8 border border-green-200">
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="bg-white/50 rounded-xl p-3">
+                      <DollarSign className="h-8 w-8 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">Current Price</h3>
+                      <p className="text-sm text-gray-600">Listed price</p>
+                    </div>
+                  </div>
+                  <p className="text-4xl font-bold text-green-600">
                     {formatKRW(convertToKRW(currentListing.price))}
                   </p>
-                  <p className="text-gray-600 mt-1">Listed price</p>
                 </div>
                 {currentListing.currentBid && (
-                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Highest Bid</h3>
-                    <p className="text-3xl font-bold text-blue-600">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-8 border border-blue-200">
+                    <div className="flex items-center space-x-4 mb-4">
+                      <div className="bg-white/50 rounded-xl p-3">
+                        <Crown className="h-8 w-8 text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">Highest Bid</h3>
+                        <p className="text-sm text-gray-600">by {currentListing.currentBid.bidder}</p>
+                      </div>
+                    </div>
+                    <p className="text-4xl font-bold text-blue-600">
                       {formatKRW(convertToKRW(currentListing.currentBid.price))}
                     </p>
-                    <p className="text-gray-600 mt-1">by {currentListing.currentBid.bidder}</p>
                   </div>
                 )}
               </div>
 
               {/* All Offers Section */}
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900">All Offers Received ({currentListing.offers?.length || 0})</h3>
+              <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 border border-gray-100">
+                <div className="flex items-center justify-between mb-8">
+                  <h3 className="text-xl font-bold text-gray-900 flex items-center space-x-2">
+                    <Award className="h-6 w-6 text-purple-600" />
+                    <span>All Offers Received ({currentListing.offers?.length || 0})</span>
+                  </h3>
                   <div className="flex items-center space-x-2 text-sm text-gray-600">
                     <span>Sorted by amount (highest first)</span>
                   </div>
                 </div>
 
                 {currentListing.offers && currentListing.offers.length > 0 ? (
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     {currentListing.offers
                       .sort((a, b) => b.amount - a.amount)
                       .map((offer, index) => (
-                        <div key={offer.id} className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-                          <div className="flex items-start space-x-4">
+                        <div key={offer.id} className="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                          <div className="flex items-start space-x-6">
                             {/* Buyer Avatar */}
-                            <img
-                              src={offer.buyerAvatar}
-                              alt={offer.buyerName}
-                              className="h-12 w-12 rounded-full object-cover"
-                            />
+                            <div className="relative">
+                              <img
+                                src={offer.buyerAvatar}
+                                alt={offer.buyerName}
+                                className="h-16 w-16 rounded-2xl object-cover shadow-lg"
+                              />
+                              {index === 0 && offer.status === 'active' && (
+                                <div className="absolute -top-2 -right-2 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                                  #1
+                                </div>
+                              )}
+                            </div>
                             
                             {/* Offer Details */}
                             <div className="flex-1">
-                              <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center space-x-3">
-                                  <h4 className="font-semibold text-gray-900">{offer.buyerName}</h4>
+                                  <h4 className="font-bold text-gray-900 text-lg">{offer.buyerName}</h4>
                                   {index === 0 && offer.status === 'active' && (
-                                    <span className="flex items-center space-x-1 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">
-                                      <Crown className="h-3 w-3" />
+                                    <span className="flex items-center space-x-1 bg-gradient-to-r from-yellow-100 to-yellow-200 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+                                      <Crown className="h-4 w-4" />
                                       <span>Highest Offer</span>
                                     </span>
                                   )}
                                 </div>
                                 <div className="text-right">
-                                  <p className="text-xl font-bold text-gray-900">
+                                  <p className="text-2xl font-bold text-gray-900">
                                     {formatKRW(convertToKRW(offer.amount))}
                                   </p>
                                   <p className="text-sm text-gray-500">
@@ -675,9 +928,9 @@ export default function ListingAnalytics() {
                               </div>
 
                               {/* Offer Message */}
-                              <p className="text-gray-700 mb-3 bg-gray-50 p-3 rounded-lg italic">
-                                "{offer.message}"
-                              </p>
+                              <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-4 rounded-xl mb-4">
+                                <p className="text-gray-700 italic">"{offer.message}"</p>
+                              </div>
 
                               {/* Offer Meta Info */}
                               <div className="flex items-center justify-between">
@@ -688,7 +941,7 @@ export default function ListingAnalytics() {
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   {getOfferStatusIcon(offer.status)}
-                                  <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getOfferStatusColor(offer.status)}`}>
+                                  <span className={`px-4 py-2 rounded-full text-sm font-medium border ${getOfferStatusColor(offer.status)}`}>
                                     {formatOfferStatus(offer.status)}
                                   </span>
                                 </div>
@@ -696,14 +949,14 @@ export default function ListingAnalytics() {
 
                               {/* Action Buttons for Pending Offers */}
                               {offer.status === 'pending' && (
-                                <div className="flex space-x-3 mt-4">
-                                  <button className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium">
+                                <div className="flex space-x-3 mt-6">
+                                  <button className="bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-3 rounded-xl hover:from-green-700 hover:to-green-800 transition-all transform hover:scale-105 font-medium">
                                     Accept Offer
                                   </button>
-                                  <button className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium">
+                                  <button className="bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3 rounded-xl hover:from-red-700 hover:to-red-800 transition-all transform hover:scale-105 font-medium">
                                     Decline
                                   </button>
-                                  <button className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                                  <button className="border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 transition-all font-medium">
                                     Counter Offer
                                   </button>
                                 </div>
@@ -714,30 +967,34 @@ export default function ListingAnalytics() {
                       ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12 bg-gray-50 rounded-lg">
-                    <DollarSign className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h4 className="text-lg font-medium text-gray-900 mb-2">No offers yet</h4>
-                    <p className="text-gray-600">Offers from interested buyers will appear here.</p>
+                  <div className="text-center py-16 bg-gradient-to-br from-gray-50 to-white rounded-2xl border-2 border-dashed border-gray-200">
+                    <div className="bg-gradient-to-br from-blue-100 to-purple-100 rounded-full p-6 w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+                      <DollarSign className="h-12 w-12 text-blue-600" />
+                    </div>
+                    <h4 className="text-xl font-bold text-gray-900 mb-3">No offers yet</h4>
+                    <p className="text-gray-600 max-w-md mx-auto">Offers from interested buyers will appear here. Share your listing to get more visibility!</p>
                   </div>
                 )}
               </div>
               
               {/* Revenue Calculation */}
-              <div className="bg-gray-50 rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Insights</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Potential Revenue</span>
-                    <span className="font-semibold">{formatKRW(convertToKRW(currentListing.currentBid?.price || currentListing.price))}</span>
+              <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-8 border border-purple-100">
+                <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center space-x-2">
+                  <Zap className="h-6 w-6 text-purple-600" />
+                  <span>Revenue Breakdown</span>
+                </h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center py-3 border-b border-purple-200">
+                    <span className="text-gray-700 font-medium">Potential Revenue</span>
+                    <span className="font-bold text-xl">{formatKRW(convertToKRW(currentListing.currentBid?.price || currentListing.price))}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Platform Fee (5%)</span>
-                    <span className="font-semibold">-{formatKRW(convertToKRW((currentListing.currentBid?.price || currentListing.price) * 0.05))}</span>
+                  <div className="flex justify-between items-center py-3 border-b border-purple-200">
+                    <span className="text-gray-700 font-medium">Platform Fee (5%)</span>
+                    <span className="font-bold text-xl text-red-600">-{formatKRW(convertToKRW((currentListing.currentBid?.price || currentListing.price) * 0.05))}</span>
                   </div>
-                  <hr className="border-gray-300" />
-                  <div className="flex justify-between text-lg">
-                    <span className="font-semibold text-gray-900">Net Revenue</span>
-                    <span className="font-bold text-green-600">{formatKRW(convertToKRW((currentListing.currentBid?.price || currentListing.price) * 0.95))}</span>
+                  <div className="flex justify-between items-center py-4 bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl px-4">
+                    <span className="font-bold text-gray-900 text-lg">Net Revenue</span>
+                    <span className="font-bold text-2xl text-green-600">{formatKRW(convertToKRW((currentListing.currentBid?.price || currentListing.price) * 0.95))}</span>
                   </div>
                 </div>
               </div>
