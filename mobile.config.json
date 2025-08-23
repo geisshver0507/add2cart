@@ -1,0 +1,17 @@
+{
+  "name": "add2cart-marketplace",
+  "displayName": "Add2Cart Marketplace",
+  "version": "1.0.0",
+  "platform": "web",
+  "isPublic": true,
+  "deployment": {
+    "type": "static",
+    "buildCommand": "npm run build",
+    "outputDirectory": "dist"
+  },
+  "build": {
+    "target": "mobile",
+    "optimization": true,
+    "minify": true
+  }
+}

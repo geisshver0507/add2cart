@@ -4,9 +4,10 @@ import { useAuth } from '../../contexts/AuthContext';
 
 interface LoginFormProps {
   onLoginSuccess: () => void;
+  redirectPath?: string;
 }
 
-export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
+export default function LoginForm({ onLoginSuccess, redirectPath }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -20,12 +21,8 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     setError('');
 
     try {
-      const success = await login(email, password);
-      if (success) {
-        onLoginSuccess();
-      } else {
-        setError('Invalid email or password');
-      }
+      await login(email, password);
+      onLoginSuccess();
     } catch (err) {
       setError('An error occurred. Please try again.');
     } finally {
@@ -37,7 +34,12 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     <div className="bg-white rounded-2xl shadow-xl p-8">
       <div className="text-center mb-8">
         <h2 className="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h2>
-        <p className="text-gray-600">Sign in to your Add2Cart account</p>
+        <p className="text-gray-600">
+          {redirectPath === '/profile' 
+            ? 'Please sign in to access your profile' 
+            : 'Sign in to your Add2Cart account'
+          }
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

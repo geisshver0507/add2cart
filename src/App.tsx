@@ -10,7 +10,7 @@ import Leaderboard from './components/Leaderboard/Leaderboard';
 import AdminPanel from './components/Admin/AdminPanel';
 import Messages from './components/Messages/Messages';
 import BitsProfile from './components/Profile/BitsProfile';
-import UserProfile from './components/Profile/UserProfile';
+import ProtectedProfile from './components/Profile/ProtectedProfile';
 import UserProfileView from './components/Profile/UserProfileView';
 import LoginForm from './components/Auth/LoginForm';
 
@@ -63,9 +63,7 @@ function AppContent() {
             />
             <Route 
               path="/profile" 
-              element={
-                user ? <UserProfile /> : <Navigate to="/" />
-              } 
+              element={<ProtectedProfile />}
             />
           </Routes>
         </div>

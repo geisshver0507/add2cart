@@ -2,23 +2,22 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 export interface User {
   id: string;
-  name: string;
   email: string;
+  name: string;
   avatar: string;
-  role: 'student' | 'admin';
   bits: number;
   reputation: number;
-  joinedDate: string;
-  location: string;
   bio?: string;
-  verified: boolean;
-  responseTime: string;
-  languages: string[];
+  location?: string;
+  languages?: string[];
+  joinedDate?: string;
+  totalSales?: number;
+  responseTime?: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => void;
 }
@@ -27,31 +26,26 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Demo user data
 const demoUser: User = {
-  id: 'current-user',
-  name: 'Alex Johnson',
-  email: 'alex.johnson@university.edu',
-  avatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
-  role: 'student',
+  id: 'user-1',
+  email: 'sarah.kim@university.edu',
+  name: 'Sarah Kim',
+  avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
   bits: 1250,
   reputation: 4.8,
+  bio: 'Computer Science major passionate about technology and sustainable living. I love finding great deals and helping fellow students get the items they need at fair prices.',
+  location: 'Seoul National University',
+  languages: ['English', 'Korean', 'Japanese'],
   joinedDate: '2023-09-15',
-  location: 'Campus Dorms',
-  bio: 'Computer Science major, love tech gadgets and books. Always looking for good deals!',
-  verified: true,
-  responseTime: 'Usually responds within 2 hours',
-  languages: ['English', 'Spanish', 'French']
+  totalSales: 32,
+  responseTime: 'Usually responds within 2 hours'
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(demoUser);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    // Demo login - accept any email/password
-    if (email && password) {
-      setUser(demoUser);
-      return true;
-    }
-    return false;
+  const login = async (email: string, password: string) => {
+    // Simulate login
+    setUser(demoUser);
   };
 
   const logout = () => {
