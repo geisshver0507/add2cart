@@ -8,17 +8,33 @@
     "type": "static",
     "buildCommand": "npm run build",
     "outputDirectory": "dist",
-    "isPublic": true
+    "isPublic": true,
+    "sftp": {
+      "enabled": false,
+      "host": null,
+      "port": 22,
+      "username": null,
+      "password": null,
+      "remotePath": null,
+      "isPublic": true
+    }
   },
   "build": {
     "target": "mobile",
     "optimization": true,
     "minify": true,
-    "isPublic": true
+    "isPublic": true,
+    "environment": "production"
   },
   "project": {
     "isPublic": true,
     "type": "marketplace",
-    "framework": "react"
+    "framework": "react",
+    "buildTarget": "static"
+  },
+  "settings": {
+    "isPublic": true,
+    "allowMobileBuild": true,
+    "deploymentMethod": "static"
   }
 }

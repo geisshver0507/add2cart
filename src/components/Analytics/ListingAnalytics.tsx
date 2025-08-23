@@ -4,19 +4,31 @@ import {
   ArrowLeft, Eye, Heart, MessageSquare, TrendingUp, TrendingDown,
   Calendar, Clock, MapPin, Users, DollarSign, Target, Share2,
   Download, Filter, BarChart3, PieChart, LineChart, Activity,
-  User, CheckCircle, XCircle, AlertCircle, Crown
+  User, CheckCircle, XCircle, AlertCircle, Crown, Edit, Package
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useApp } from '../../contexts/AppContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
 
 export default function ListingAnalytics() {
   const { listingId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { items, updateItem } = useApp();
   const [timeRange, setTimeRange] = useState('7d');
   const [activeTab, setActiveTab] = useState('overview');
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [editFormData, setEditFormData] = useState({
+    title: '',
+    description: '',
+    price: '',
+    condition: 'used' as 'new' | 'used' | 'refurbished'
+  });
 
-  // Demo listings data (same as in UserProfile)
+  // Find listing from all items (including real items from context)
+  const listing = items.find(item => item.id === listingId);
+
+  // Demo listings data for items that don't exist in context
   const demoListings = [
     {
       id: 'demo-1',
@@ -34,6 +46,7 @@ export default function ListingAnalytics() {
       messages: 12,
       likes: 18,
       createdAt: new Date('2024-01-15'),
+      updatedAt: new Date('2024-01-15'),
       currentBid: {
         price: 1150,
         bidder: 'Sarah Kim',
@@ -59,36 +72,6 @@ export default function ListingAnalytics() {
           submittedAt: new Date('2024-01-21T10:15:00'),
           validUntil: new Date('2024-01-28'),
           message: 'Would you consider $1100? I can pick it up today.'
-        },
-        {
-          id: 'offer-3',
-          buyerName: 'Emma Davis',
-          buyerAvatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
-          amount: 1080,
-          status: 'expired',
-          submittedAt: new Date('2024-01-20T16:45:00'),
-          validUntil: new Date('2024-01-25'),
-          message: 'Is this still available? I can pay immediately.'
-        },
-        {
-          id: 'offer-4',
-          buyerName: 'Alex Rivera',
-          buyerAvatar: 'https://images.pexels.com/photos/1040881/pexels-photo-1040881.jpeg',
-          amount: 1000,
-          status: 'declined',
-          submittedAt: new Date('2024-01-19T09:20:00'),
-          validUntil: new Date('2024-01-26'),
-          message: 'Budget is tight as a student. Hope you can consider this offer.'
-        },
-        {
-          id: 'offer-5',
-          buyerName: 'Lisa Park',
-          buyerAvatar: 'https://images.pexels.com/photos/1130626/pexels-photo-1130626.jpeg',
-          amount: 950,
-          status: 'declined',
-          submittedAt: new Date('2024-01-18T13:10:00'),
-          validUntil: new Date('2024-01-23'),
-          message: 'First offer - let me know if you\'re flexible on price!'
         }
       ]
     },
@@ -108,6 +91,7 @@ export default function ListingAnalytics() {
       messages: 5,
       likes: 7,
       createdAt: new Date('2024-01-20'),
+      updatedAt: new Date('2024-01-20'),
       currentBid: null,
       offers: [
         {
@@ -119,34 +103,15 @@ export default function ListingAnalytics() {
           submittedAt: new Date('2024-01-23T11:30:00'),
           validUntil: new Date('2024-01-30'),
           message: 'Perfect for my organic chemistry class. Can we meet at the library?'
-        },
-        {
-          id: 'offer-7',
-          buyerName: 'Jenny Wu',
-          buyerAvatar: 'https://images.pexels.com/photos/1181424/pexels-photo-1181424.jpeg',
-          amount: 70,
-          status: 'pending',
-          submittedAt: new Date('2024-01-22T15:45:00'),
-          validUntil: new Date('2024-01-29'),
-          message: 'Are all the books included? I need them for next semester.'
-        },
-        {
-          id: 'offer-8',
-          buyerName: 'Tom Wilson',
-          buyerAvatar: 'https://images.pexels.com/photos/1040880/pexels-photo-1040880.jpeg',
-          amount: 60,
-          status: 'declined',
-          submittedAt: new Date('2024-01-21T08:20:00'),
-          validUntil: new Date('2024-01-28'),
-          message: 'Budget offer - I know it\'s low but worth a try!'
         }
       ]
     }
   ];
 
-  const listing = demoListings.find(item => item.id === listingId);
+  // Use real listing if found, otherwise use demo data
+  const currentListing = listing || demoListings.find(item => item.id === listingId);
 
-  if (!listing) {
+  if (!currentListing) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="text-center">
@@ -164,17 +129,17 @@ export default function ListingAnalytics() {
 
   // Generate analytics data based on listing
   const analyticsData = {
-    totalViews: listing.views,
-    totalLikes: listing.likes,
-    totalMessages: listing.messages,
-    conversionRate: ((listing.messages / listing.views) * 100).toFixed(1),
+    totalViews: currentListing.views,
+    totalLikes: currentListing.likes || 0,
+    totalMessages: currentListing.messages,
+    conversionRate: ((currentListing.messages / currentListing.views) * 100).toFixed(1),
     avgViewDuration: '2m 34s',
     bounceRate: '23%',
     topTrafficSources: [
-      { source: 'Search', percentage: 45, count: Math.floor(listing.views * 0.45) },
-      { source: 'Category Browse', percentage: 32, count: Math.floor(listing.views * 0.32) },
-      { source: 'Direct Link', percentage: 15, count: Math.floor(listing.views * 0.15) },
-      { source: 'Social Share', percentage: 8, count: Math.floor(listing.views * 0.08) }
+      { source: 'Search', percentage: 45, count: Math.floor(currentListing.views * 0.45) },
+      { source: 'Category Browse', percentage: 32, count: Math.floor(currentListing.views * 0.32) },
+      { source: 'Direct Link', percentage: 15, count: Math.floor(currentListing.views * 0.15) },
+      { source: 'Social Share', percentage: 8, count: Math.floor(currentListing.views * 0.08) }
     ],
     viewsOverTime: [
       { date: '2024-01-15', views: 12 },
@@ -199,6 +164,49 @@ export default function ListingAnalytics() {
         { category: 'Gaming', percentage: 20 },
         { category: 'Lifestyle', percentage: 10 }
       ]
+    }
+  };
+
+  const handleMarkAsSold = () => {
+    if (listing && user) {
+      // Update the real listing in context
+      updateItem(listing.id, { status: 'sold' as any });
+      alert('Item marked as sold successfully!');
+      navigate('/profile');
+    } else {
+      // For demo listings, just show confirmation
+      alert('Demo item marked as sold! In a real app, this would update the database.');
+      navigate('/profile');
+    }
+  };
+
+  const handleEditListing = () => {
+    if (currentListing) {
+      setEditFormData({
+        title: currentListing.title,
+        description: currentListing.description,
+        price: currentListing.price.toString(),
+        condition: currentListing.condition
+      });
+      setShowEditForm(true);
+    }
+  };
+
+  const handleSaveEdit = () => {
+    if (listing && user) {
+      // Update the real listing in context
+      updateItem(listing.id, {
+        title: editFormData.title,
+        description: editFormData.description,
+        price: parseInt(editFormData.price),
+        condition: editFormData.condition
+      });
+      setShowEditForm(false);
+      alert('Listing updated successfully!');
+    } else {
+      // For demo listings, just show confirmation
+      setShowEditForm(false);
+      alert('Demo listing updated! In a real app, this would update the database.');
     }
   };
 
@@ -260,6 +268,80 @@ export default function ListingAnalytics() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Edit Form Modal */}
+      {showEditForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">Edit Listing</h2>
+              <button
+                onClick={() => setShowEditForm(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <XCircle className="h-6 w-6" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Title</label>
+                <input
+                  type="text"
+                  value={editFormData.title}
+                  onChange={e => setEditFormData({...editFormData, title: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                <textarea
+                  value={editFormData.description}
+                  onChange={e => setEditFormData({...editFormData, description: e.target.value})}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Price (₩)</label>
+                  <input
+                    type="number"
+                    value={editFormData.price}
+                    onChange={e => setEditFormData({...editFormData, price: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Condition</label>
+                  <select
+                    value={editFormData.condition}
+                    onChange={e => setEditFormData({...editFormData, condition: e.target.value as 'new' | 'used' | 'refurbished'})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="new">New</option>
+                    <option value="used">Used</option>
+                    <option value="refurbished">Refurbished</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex space-x-3 pt-4">
+                <button
+                  onClick={handleSaveEdit}
+                  className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Save Changes
+                </button>
+                <button
+                  onClick={() => setShowEditForm(false)}
+                  className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center space-x-4 mb-4">
@@ -275,24 +357,32 @@ export default function ListingAnalytics() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-start space-x-4">
             <img
-              src={listing.images[0]}
-              alt={listing.title}
+              src={currentListing.images[0]}
+              alt={currentListing.title}
               className="h-20 w-20 rounded-lg object-cover"
             />
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">{listing.title}</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">{currentListing.title}</h1>
               <div className="flex items-center space-x-4 text-sm text-gray-600">
-                <span>Listed on {listing.createdAt.toLocaleDateString()}</span>
+                <span>Listed on {currentListing.createdAt.toLocaleDateString()}</span>
                 <span>•</span>
-                <span className="capitalize">{listing.condition}</span>
+                <span className="capitalize">{currentListing.condition}</span>
                 <span>•</span>
-                <span>{listing.category}</span>
+                <span>{currentListing.category}</span>
+                {currentListing.status === 'sold' && (
+                  <>
+                    <span>•</span>
+                    <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
+                      SOLD
+                    </span>
+                  </>
+                )}
               </div>
               <div className="flex items-center space-x-4 mt-3">
                 <span className="text-lg font-semibold text-gray-900">
-                  {formatKRW(convertToKRW(listing.currentBid?.price || listing.price))}
+                  {formatKRW(convertToKRW(currentListing.currentBid?.price || currentListing.price))}
                 </span>
-                {listing.currentBid && (
+                {currentListing.currentBid && (
                   <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
                     Current Bid
                   </span>
@@ -300,11 +390,27 @@ export default function ListingAnalytics() {
               </div>
             </div>
             <div className="flex space-x-2">
+              <button
+                onClick={handleEditListing}
+                className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <Edit className="h-4 w-4" />
+                <span>Edit Listing</span>
+              </button>
+              {currentListing.status !== 'sold' && (
+                <button
+                  onClick={handleMarkAsSold}
+                  className="flex items-center space-x-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                >
+                  <Package className="h-4 w-4" />
+                  <span>Mark as Sold</span>
+                </button>
+              )}
               <button className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
                 <Share2 className="h-4 w-4" />
                 <span>Share</span>
               </button>
-              <button className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+              <button className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
                 <Download className="h-4 w-4" />
                 <span>Export</span>
               </button>
@@ -508,17 +614,17 @@ export default function ListingAnalytics() {
                 <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Current Price</h3>
                   <p className="text-3xl font-bold text-green-600">
-                    {formatKRW(convertToKRW(listing.price))}
+                    {formatKRW(convertToKRW(currentListing.price))}
                   </p>
                   <p className="text-gray-600 mt-1">Listed price</p>
                 </div>
-                {listing.currentBid && (
+                {currentListing.currentBid && (
                   <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">Highest Bid</h3>
                     <p className="text-3xl font-bold text-blue-600">
-                      {formatKRW(convertToKRW(listing.currentBid.price))}
+                      {formatKRW(convertToKRW(currentListing.currentBid.price))}
                     </p>
-                    <p className="text-gray-600 mt-1">by {listing.currentBid.bidder}</p>
+                    <p className="text-gray-600 mt-1">by {currentListing.currentBid.bidder}</p>
                   </div>
                 )}
               </div>
@@ -526,15 +632,15 @@ export default function ListingAnalytics() {
               {/* All Offers Section */}
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900">All Offers Received ({listing.offers?.length || 0})</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">All Offers Received ({currentListing.offers?.length || 0})</h3>
                   <div className="flex items-center space-x-2 text-sm text-gray-600">
                     <span>Sorted by amount (highest first)</span>
                   </div>
                 </div>
 
-                {listing.offers && listing.offers.length > 0 ? (
+                {currentListing.offers && currentListing.offers.length > 0 ? (
                   <div className="space-y-4">
-                    {listing.offers
+                    {currentListing.offers
                       .sort((a, b) => b.amount - a.amount)
                       .map((offer, index) => (
                         <div key={offer.id} className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
@@ -563,7 +669,7 @@ export default function ListingAnalytics() {
                                     {formatKRW(convertToKRW(offer.amount))}
                                   </p>
                                   <p className="text-sm text-gray-500">
-                                    {((offer.amount / listing.price) * 100).toFixed(0)}% of asking price
+                                    {((offer.amount / currentListing.price) * 100).toFixed(0)}% of asking price
                                   </p>
                                 </div>
                               </div>
@@ -622,16 +728,16 @@ export default function ListingAnalytics() {
                 <div className="space-y-3">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Potential Revenue</span>
-                    <span className="font-semibold">{formatKRW(convertToKRW(listing.currentBid?.price || listing.price))}</span>
+                    <span className="font-semibold">{formatKRW(convertToKRW(currentListing.currentBid?.price || currentListing.price))}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Platform Fee (5%)</span>
-                    <span className="font-semibold">-{formatKRW(convertToKRW((listing.currentBid?.price || listing.price) * 0.05))}</span>
+                    <span className="font-semibold">-{formatKRW(convertToKRW((currentListing.currentBid?.price || currentListing.price) * 0.05))}</span>
                   </div>
                   <hr className="border-gray-300" />
                   <div className="flex justify-between text-lg">
                     <span className="font-semibold text-gray-900">Net Revenue</span>
-                    <span className="font-bold text-green-600">{formatKRW(convertToKRW((listing.currentBid?.price || listing.price) * 0.95))}</span>
+                    <span className="font-bold text-green-600">{formatKRW(convertToKRW((currentListing.currentBid?.price || currentListing.price) * 0.95))}</span>
                   </div>
                 </div>
               </div>

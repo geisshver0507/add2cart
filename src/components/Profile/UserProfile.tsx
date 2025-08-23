@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Camera, Edit, Save, X, MapPin, Calendar, Star, Shield, Package,
   ShoppingBag, MessageSquare, Eye, Heart, TrendingUp, Award,
-  Clock, Sparkles, Zap, Plus, MoreHorizontal, BarChart3
+  Clock, Sparkles, Zap, Plus, MoreHorizontal, BarChart3, CheckCircle
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
@@ -72,8 +72,10 @@ export default function UserProfile() {
     }
   ];
 
-  // Combine real listings with demo listings
-  const userListings = [...items.filter(item => item.sellerId === user?.id), ...demoUserListings];
+  // Combine real listings with demo listings, filter out sold items for display
+  const allUserListings = [...items.filter(item => item.sellerId === user?.id), ...demoUserListings];
+  const userListings = allUserListings.filter(item => item.status !== 'sold');
+  const soldListings = allUserListings.filter(item => item.status === 'sold');
 
   const userPurchases = [
     {
@@ -268,7 +270,7 @@ export default function UserProfile() {
               </div>
               <div className="flex items-center space-x-2 text-gray-600">
                 <TrendingUp className="h-4 w-4" />
-                <span><strong>32</strong> successful sales</span>
+                <span><strong>{soldListings.length + 32}</strong> successful sales</span>
               </div>
             </div>
           </div>
@@ -354,7 +356,8 @@ export default function UserProfile() {
         <div className="border-b border-gray-200">
           <nav className="flex space-x-8 px-6">
             {[
-              { id: 'listings', label: 'Listings', icon: Package, count: userListings.length },
+              { id: 'listings', label: 'Active Listings', icon: Package, count: userListings.length },
+              { id: 'sold', label: 'Sold Items', icon: CheckCircle, count: soldListings.length },
               { id: 'purchases', label: 'Purchases', icon: ShoppingBag, count: userPurchases.length },
               { id: 'reviews', label: 'Reviews', icon: MessageSquare, count: userReviews.length }
             ].map(tab => (
@@ -381,7 +384,7 @@ export default function UserProfile() {
 
         {/* Tab Content */}
         <div className="p-6">
-          {/* Listings Tab */}
+          {/* Active Listings Tab */}
           {activeTab === 'listings' && (
             <div className="space-y-4">
               {userListings.length ? (
@@ -430,7 +433,7 @@ export default function UserProfile() {
               ) : (
                 <div className="text-center py-12">
                   <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No listings yet</h3>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No active listings</h3>
                   <p className="text-gray-600 mb-4">Start selling by creating your first listing!</p>
                   <button
                     onClick={() => setShowNewListing(true)}
@@ -439,6 +442,43 @@ export default function UserProfile() {
                     <Plus className="h-4 w-4" />
                     <span>Create First Listing</span>
                   </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Sold Items Tab */}
+          {activeTab === 'sold' && (
+            <div className="space-y-4">
+              {soldListings.length ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {soldListings.map(item => (
+                    <div key={item.id} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">SOLD</div>
+                        <button 
+                          onClick={() => handleListingClick(item.id)}
+                          className="bg-blue-100 text-blue-600 p-1.5 rounded-lg hover:bg-blue-200"
+                        >
+                          <BarChart3 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="flex space-x-3">
+                        <img src={item.images[0]} alt={item.title} className="h-16 w-16 rounded-lg object-cover opacity-75" />
+                        <div className="flex-1">
+                          <h3 className="font-medium text-gray-700 mb-1">{item.title}</h3>
+                          <p className="text-lg font-semibold text-gray-700 mb-2">{formatKRW(convertToKRW(item.price))}</p>
+                          <p className="text-sm text-gray-500">Sold on {item.updatedAt.toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <CheckCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No sold items yet</h3>
+                  <p className="text-gray-600">Items you've successfully sold will appear here.</p>
                 </div>
               )}
             </div>

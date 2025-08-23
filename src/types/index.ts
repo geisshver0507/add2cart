@@ -33,7 +33,7 @@ export interface Item {
   sellerId: string;
   sellerName: string;
   university: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'sold';
   views: number;
   messages: number;
   likes?: number;
