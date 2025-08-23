@@ -164,7 +164,7 @@ export default function Homepage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <img
-                        src={item.sellerAvatar}
+                        src={item.sellerAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg'}
                         alt={item.sellerName}
                         className="h-6 w-6 rounded-full object-cover"
                       />

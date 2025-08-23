@@ -1,14 +1,25 @@
-// Korean Won currency formatter utility
-export const formatKRW = (amount: number): string => {
+export function formatKRW(amount: number): string {
   return new Intl.NumberFormat('ko-KR', {
     style: 'currency',
     currency: 'KRW',
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(amount);
-};
+}
 
-// Convert USD prices to KRW (approximate rate: 1 USD = 1,300 KRW)
-export const convertToKRW = (usdAmount: number): number => {
-  return Math.round(usdAmount * 1300);
-};
+export function formatCompactKRW(amount: number): string {
+  if (amount >= 1000000000) {
+    return `₩${(amount / 1000000000).toFixed(1)}B`;
+  } else if (amount >= 1000000) {
+    return `₩${(amount / 1000000).toFixed(1)}M`;
+  } else if (amount >= 1000) {
+    return `₩${(amount / 1000).toFixed(0)}K`;
+  }
+  return `₩${amount.toLocaleString()}`;
+}
+
+export function convertToKRW(amount: number): number {
+  // For demo purposes, assuming the amount is already in KRW
+  // In a real app, this would convert from another currency to KRW
+  return amount;
+}
