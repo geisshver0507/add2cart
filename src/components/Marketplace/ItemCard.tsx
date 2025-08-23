@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Heart, MapPin, Clock, Star, TrendingUp } from 'lucide-react';
 import { Item } from '../../types';
 import { formatKRW, convertToKRW } from '../../utils/currency';
@@ -6,13 +7,27 @@ import { formatKRW, convertToKRW } from '../../utils/currency';
 interface ItemCardProps {
   item: Item;
   viewMode: 'grid' | 'list';
-  onItemClick: (itemId: string) => void;
 }
 
-export default function ItemCard({ item, viewMode, onItemClick }: ItemCardProps) {
+const universities = [
+  { value: 'snu', label: 'Seoul National University', short: 'SNU' },
+  { value: 'yonsei', label: 'Yonsei University', short: 'Yonsei' },
+  { value: 'korea', label: 'Korea University', short: 'Korea' },
+  { value: 'hanyang', label: 'Hanyang University', short: 'Hanyang' },
+  { value: 'sogang', label: 'Sogang University', short: 'Sogang' },
+  { value: 'sungkyunkwan', label: 'Sungkyunkwan University', short: 'SKKU' },
+  { value: 'ewha', label: 'Ewha Womans University', short: 'Ewha' },
+  { value: 'hongik', label: 'Hongik University', short: 'Hongik' }
+];
+
+export default function ItemCard({ item, viewMode }: ItemCardProps) {
+  const navigate = useNavigate();
+
   const handleClick = () => {
-    onItemClick(item.id);
+    navigate(`/item/${item.id}`);
   };
+
+  const university = universities.find(u => u.value === item.university);
 
   if (viewMode === 'list') {
     return (
@@ -37,25 +52,20 @@ export default function ItemCard({ item, viewMode, onItemClick }: ItemCardProps)
                   <span className="capitalize bg-gray-100 px-2 py-1 rounded">{item.condition}</span>
                   <div className="flex items-center space-x-1">
                     <MapPin className="h-4 w-4" />
-                    <span>{item.location}</span>
+                    <span>{university?.short || 'Unknown'}</span>
                   </div>
                   <div className="flex items-center space-x-1">
                     <Clock className="h-4 w-4" />
-                    <span>{new Date(item.postedDate).toLocaleDateString()}</span>
+                    <span>{new Date(item.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
               </div>
               <div className="text-right ml-4">
                 <div className="text-2xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</div>
-                {item.highestBid && (
-                  <div className="text-sm text-green-600 font-medium">
-                    Highest offer: {formatKRW(convertToKRW(item.highestBid))}
-                  </div>
-                )}
                 <div className="flex items-center space-x-2 mt-2">
                   <div className="flex items-center space-x-1">
                     <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                    <span className="text-sm">{item.sellerRating}</span>
+                    <span className="text-sm">4.8</span>
                   </div>
                   <button className="p-1 text-gray-400 hover:text-red-500">
                     <Heart className="h-4 w-4" />
@@ -83,12 +93,6 @@ export default function ItemCard({ item, viewMode, onItemClick }: ItemCardProps)
         <button className="absolute top-3 right-3 p-2 bg-white rounded-full shadow-sm hover:bg-gray-50">
           <Heart className="h-4 w-4 text-gray-600 hover:text-red-500" />
         </button>
-        {item.highestBid && (
-          <div className="absolute top-3 left-3 bg-green-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1">
-            <TrendingUp className="h-3 w-3" />
-            <span>Bidding</span>
-          </div>
-        )}
       </div>
       
       <div className="p-4">
@@ -97,28 +101,22 @@ export default function ItemCard({ item, viewMode, onItemClick }: ItemCardProps)
           <div className="text-xl font-bold text-gray-900 ml-2">{formatKRW(convertToKRW(item.price))}</div>
         </div>
         
-        {item.highestBid && (
-          <div className="text-sm text-green-600 font-medium mb-2">
-            Highest offer: {formatKRW(convertToKRW(item.highestBid))}
-          </div>
-        )}
-        
         <p className="text-gray-600 text-sm mb-3 line-clamp-2">{item.description}</p>
         
         <div className="flex items-center justify-between text-sm text-gray-500">
           <span className="capitalize bg-gray-100 px-2 py-1 rounded">{item.condition}</span>
           <div className="flex items-center space-x-1">
             <Star className="h-4 w-4 text-yellow-400 fill-current" />
-            <span>{item.sellerRating}</span>
+            <span>4.8</span>
           </div>
         </div>
         
         <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
           <div className="flex items-center space-x-1">
             <MapPin className="h-3 w-3" />
-            <span>{item.location}</span>
+            <span>{university?.short || 'Unknown'}</span>
           </div>
-          <span>{new Date(item.postedDate).toLocaleDateString()}</span>
+          <span>{new Date(item.createdAt).toLocaleDateString()}</span>
         </div>
       </div>
     </div>

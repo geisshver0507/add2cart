@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AppProvider } from './contexts/AppContext';
 import Navbar from './components/Layout/Navbar';
 import Homepage from './components/Homepage/Homepage';
-import MarketplaceView from './components/Marketplace/MarketplaceView';
+import Marketplace from './components/Marketplace/Marketplace';
 import ItemDetail from './components/Marketplace/ItemDetail';
 import Leaderboard from './components/Leaderboard/Leaderboard';
 import AdminPanel from './components/Admin/AdminPanel';
@@ -39,7 +39,7 @@ function AppContent() {
         <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 xl:px-8 py-4 sm:py-6 lg:py-8">
           <Routes>
             <Route path="/" element={<Homepage />} />
-            <Route path="/marketplace" element={<MarketplaceView />} />
+            <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/user/:userId" element={<UserProfileView />} />
             <Route path="/leaderboard" element={<Leaderboard />} />

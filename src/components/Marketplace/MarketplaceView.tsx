@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Search, Filter, Grid, List, Star, Heart, Eye, MapPin, ChevronDown } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
+import ItemDetailModal from './ItemDetailModal';
+import { Item } from '../../types';
 
 export default function MarketplaceView() {
   const { items } = useApp();
@@ -12,6 +13,8 @@ export default function MarketplaceView() {
   const [showUniversityDropdown, setShowUniversityDropdown] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState('newest');
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [showItemModal, setShowItemModal] = useState(false);
 
   const categories = ['all', 'Electronics', 'Books', 'Furniture', 'Appliances', 'Transportation'];
 
@@ -44,13 +47,23 @@ export default function MarketplaceView() {
       case 'popular':
         return b.views - a.views;
       default:
-        return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     }
   });
 
   const handleUniversitySelect = (universityValue: string) => {
     setSelectedUniversity(universityValue);
     setShowUniversityDropdown(false);
+  };
+
+  const handleItemClick = (item: Item) => {
+    setSelectedItem(item);
+    setShowItemModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowItemModal(false);
+    setSelectedItem(null);
   };
 
   const selectedUniversityLabel = universities.find(u => u.value === selectedUniversity)?.short || 'All Universities';
@@ -180,10 +193,10 @@ export default function MarketplaceView() {
       {viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {sortedItems.map((item) => (
-            <Link
+            <div
               key={item.id}
-              to={`/item/${item.id}`}
-              className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow group"
+              onClick={() => handleItemClick(item)}
+              className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow group cursor-pointer"
             >
               <div className="aspect-w-16 aspect-h-12 bg-gray-200">
                 <img
@@ -205,7 +218,7 @@ export default function MarketplaceView() {
                 <div className="flex items-center justify-between text-sm text-gray-500">
                   <div className="flex items-center space-x-1">
                     <MapPin className="h-4 w-4 text-gray-400" />
-                    <span>{universities.find(u => u.value === item.university)?.short || item.location}</span>
+                    <span>{universities.find(u => u.value === item.university)?.short || 'Unknown'}</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <div className="flex items-center space-x-1">
@@ -214,21 +227,21 @@ export default function MarketplaceView() {
                     </div>
                     <div className="flex items-center space-x-1">
                       <Heart className="h-4 w-4" />
-                      <span>{item.likes}</span>
+                      <span>0</span>
                     </div>
                   </div>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       ) : (
         <div className="space-y-4">
           {sortedItems.map((item) => (
-            <Link
+            <div
               key={item.id}
-              to={`/item/${item.id}`}
-              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow group flex"
+              onClick={() => handleItemClick(item)}
+              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow group flex cursor-pointer"
             >
               <img
                 src={item.images[0]}
@@ -248,7 +261,7 @@ export default function MarketplaceView() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
                     <img
-                      src={item.sellerAvatar}
+                      src={`https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face`}
                       alt={item.sellerName}
                       className="h-8 w-8 rounded-full object-cover"
                     />
@@ -256,7 +269,7 @@ export default function MarketplaceView() {
                       <div className="font-medium text-gray-900">{item.sellerName}</div>
                       <div className="flex items-center space-x-1 text-sm text-gray-500">
                         <MapPin className="h-3 w-3" />
-                        <span>{universities.find(u => u.value === item.university)?.short || item.location}</span>
+                        <span>{universities.find(u => u.value === item.university)?.short || 'Unknown'}</span>
                       </div>
                     </div>
                   </div>
@@ -267,13 +280,13 @@ export default function MarketplaceView() {
                     </div>
                     <div className="flex items-center space-x-1">
                       <Heart className="h-4 w-4" />
-                      <span>{item.likes}</span>
+                      <span>0</span>
                     </div>
                     <span className="capitalize">{item.condition}</span>
                   </div>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       )}
@@ -291,6 +304,15 @@ export default function MarketplaceView() {
             }
           </p>
         </div>
+      )}
+
+      {/* Item Detail Modal */}
+      {selectedItem && (
+        <ItemDetailModal
+          item={selectedItem}
+          isOpen={showItemModal}
+          onClose={handleCloseModal}
+        />
       )}
     </div>
   );

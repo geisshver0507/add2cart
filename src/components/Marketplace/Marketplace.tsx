@@ -3,7 +3,6 @@ import { Grid, List, Search, SlidersHorizontal, X, MapPin, GraduationCap, Tag, S
 import { useApp } from '../../contexts/AppContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
 import ItemCard from './ItemCard';
-import ItemDetail from './ItemDetail';
 
 export default function Marketplace() {
   const { items } = useApp();
@@ -14,7 +13,6 @@ export default function Marketplace() {
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [showUniversityDropdown, setShowUniversityDropdown] = useState(false);
 
   const categories = [
@@ -50,8 +48,6 @@ export default function Marketplace() {
 
   // Filter items based on all criteria
   const filteredItems = items.filter(item => {
-    console.log('Filtering item:', item.title, 'University:', item.university, 'Selected:', selectedUniversity);
-    
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
     const matchesCondition = selectedCondition === 'all' || item.condition === selectedCondition;
     const matchesUniversity = selectedUniversity === 'all' || item.university === selectedUniversity;
@@ -61,28 +57,8 @@ export default function Marketplace() {
     const matchesPrice = (!priceRange.min || itemPriceKRW >= parseFloat(priceRange.min)) &&
                         (!priceRange.max || itemPriceKRW <= parseFloat(priceRange.max));
     
-    const result = matchesCategory && matchesCondition && matchesUniversity && matchesSearch && matchesPrice;
-    console.log('Item matches:', result, {
-      matchesCategory,
-      matchesCondition,
-      matchesUniversity,
-      matchesSearch,
-      matchesPrice
-    });
-    
-    return result;
+    return matchesCategory && matchesCondition && matchesUniversity && matchesSearch && matchesPrice;
   });
-
-  // Debug logging
-  useEffect(() => {
-    console.log('Selected University:', selectedUniversity);
-    console.log('Total items:', items.length);
-    console.log('Filtered items:', filteredItems.length);
-    console.log('Items by university:', items.reduce((acc, item) => {
-      acc[item.university] = (acc[item.university] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>));
-  }, [selectedUniversity, items, filteredItems]);
 
   const activeFiltersCount = [
     selectedCategory !== 'all',
@@ -99,16 +75,11 @@ export default function Marketplace() {
   };
 
   const handleUniversitySelect = (universityValue: string) => {
-    console.log('University selected:', universityValue);
     setSelectedUniversity(universityValue);
     setShowUniversityDropdown(false);
   };
 
   const selectedUniversityLabel = universities.find(u => u.value === selectedUniversity)?.short || 'All Universities';
-
-  if (selectedItem) {
-    return <ItemDetail />;
-  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -402,7 +373,6 @@ export default function Marketplace() {
               key={item.id} 
               item={item} 
               viewMode={viewMode}
-              onItemClick={setSelectedItem}
             />
           ))}
         </div>

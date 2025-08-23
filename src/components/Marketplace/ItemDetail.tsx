@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, DollarSign, Globe } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, ShoppingCart, Globe, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
@@ -51,30 +51,50 @@ const translations = {
   }
 };
 
+const universities = [
+  { value: 'snu', label: 'Seoul National University', short: 'SNU' },
+  { value: 'yonsei', label: 'Yonsei University', short: 'Yonsei' },
+  { value: 'korea', label: 'Korea University', short: 'Korea' },
+  { value: 'hanyang', label: 'Hanyang University', short: 'Hanyang' },
+  { value: 'sogang', label: 'Sogang University', short: 'Sogang' },
+  { value: 'sungkyunkwan', label: 'Sungkyunkwan University', short: 'SKKU' },
+  { value: 'ewha', label: 'Ewha Womans University', short: 'Ewha' },
+  { value: 'hongik', label: 'Hongik University', short: 'Hongik' }
+];
+
 export default function ItemDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { items } = useApp();
   const { user } = useAuth();
+  
   const [selectedImage, setSelectedImage] = useState(0);
   const [showMessageModal, setShowMessageModal] = useState(false);
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [customMessage, setCustomMessage] = useState('');
+  const [isLiked, setIsLiked] = useState(false);
 
   const item = items.find(item => item.id === id);
 
   if (!item) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Item not found</h2>
-          <Link to="/marketplace" className="text-blue-600 hover:text-blue-700">
+          <button
+            onClick={() => navigate('/marketplace')}
+            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+          >
             Back to Marketplace
-          </Link>
+          </button>
         </div>
       </div>
     );
   }
+
+  const university = universities.find(u => u.value === item.university);
 
   const handleTemplateSelect = (templateKey: string) => {
     const template = translations[selectedLanguage as keyof typeof translations][templateKey as keyof typeof translations.en];
@@ -91,195 +111,268 @@ export default function ItemDetail() {
     setShowMessageModal(false);
     setCustomMessage('');
     setSelectedTemplate('');
+    // Here you would integrate with your messaging system
+  };
+
+  const handlePurchase = () => {
+    console.log('Processing purchase for item:', item.id);
+    setShowPurchaseModal(false);
+    // Here you would integrate with your payment system
+  };
+
+  const nextImage = () => {
+    setSelectedImage((prev) => (prev + 1) % item.images.length);
+  };
+
+  const prevImage = () => {
+    setSelectedImage((prev) => (prev - 1 + item.images.length) % item.images.length);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Back Button */}
-      <Link
-        to="/marketplace"
-        className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-6"
-      >
-        <ArrowLeft className="h-5 w-5" />
-        <span>Back to Marketplace</span>
-      </Link>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header with Back Button */}
+      <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <button
+            onClick={() => navigate('/marketplace')}
+            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span>Back to Marketplace</span>
+          </button>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Images */}
-        <div>
-          <div className="aspect-w-16 aspect-h-12 bg-gray-200 rounded-lg overflow-hidden mb-4">
-            <img
-              src={item.images[selectedImage]}
-              alt={item.title}
-              className="w-full h-96 object-cover"
-            />
-          </div>
-          {item.images.length > 1 && (
-            <div className="flex space-x-2">
-              {item.images.map((image, index) => (
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          {/* Images */}
+          <div>
+            <div className="relative bg-gray-200 rounded-2xl overflow-hidden mb-6">
+              <img
+                src={item.images[selectedImage]}
+                alt={item.title}
+                className="w-full h-96 lg:h-[500px] object-cover"
+              />
+              {item.images.length > 1 && (
+                <>
+                  <button
+                    onClick={prevImage}
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-3 shadow-lg transition-all"
+                  >
+                    <ChevronLeft className="h-6 w-6" />
+                  </button>
+                  <button
+                    onClick={nextImage}
+                    className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-3 shadow-lg transition-all"
+                  >
+                    <ChevronRight className="h-6 w-6" />
+                  </button>
+                </>
+              )}
+              <div className="absolute top-4 right-4 flex space-x-3">
                 <button
-                  key={index}
-                  onClick={() => setSelectedImage(index)}
-                  className={`w-20 h-20 rounded-lg overflow-hidden border-2 ${
-                    selectedImage === index ? 'border-blue-600' : 'border-gray-200'
+                  onClick={() => setIsLiked(!isLiked)}
+                  className={`p-3 rounded-full shadow-lg transition-all ${
+                    isLiked ? 'bg-red-500 text-white' : 'bg-white text-gray-600 hover:text-red-500'
                   }`}
                 >
-                  <img src={image} alt={`${item.title} ${index + 1}`} className="w-full h-full object-cover" />
+                  <Heart className={`h-5 w-5 ${isLiked ? 'fill-current' : ''}`} />
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Item Details */}
-        <div>
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{item.title}</h1>
-              <div className="flex items-center space-x-4 text-sm text-gray-600">
-                <span className="capitalize bg-gray-100 px-2 py-1 rounded">{item.condition}</span>
-                <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded">{item.category}</span>
+                <button className="p-3 bg-white text-gray-600 hover:text-blue-500 rounded-full shadow-lg transition-all">
+                  <Share2 className="h-5 w-5" />
+                </button>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <button className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg">
-                <Heart className="h-5 w-5" />
-              </button>
-              <button className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg">
-                <Share2 className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Price */}
-          <div className="bg-gray-50 rounded-lg p-6 mb-6">
-            <div className="text-3xl font-bold text-gray-900 mb-2">{formatKRW(convertToKRW(item.price))}</div>
-            <div className="text-sm text-gray-600">Listed Price</div>
-
-            {user && user.id !== item.sellerId && (
-              <div className="mt-4">
-                <button
-                  onClick={() => setShowMessageModal(true)}
-                  className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Contact Seller</span>
-                </button>
+            
+            {item.images.length > 1 && (
+              <div className="flex space-x-3 overflow-x-auto pb-2">
+                {item.images.map((image, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImage(index)}
+                    className={`flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border-3 transition-all ${
+                      selectedImage === index ? 'border-blue-600 shadow-md' : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <img src={image} alt={`${item.title} ${index + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
               </div>
             )}
           </div>
 
-          {/* Description */}
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Description</h3>
-            <p className="text-gray-700 leading-relaxed">{item.description}</p>
-          </div>
-
-          {/* Specifications */}
-          {item.specifications && (
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Specifications</h3>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <dl className="grid grid-cols-1 gap-3">
-                  {Object.entries(item.specifications).map(([key, value]) => (
-                    <div key={key} className="flex justify-between">
-                      <dt className="font-medium text-gray-900">{key}:</dt>
-                      <dd className="text-gray-700">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+          {/* Item Details */}
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 h-fit">
+            <div className="mb-8">
+              <h1 className="text-4xl font-bold text-gray-900 mb-4">{item.title}</h1>
+              <div className="flex items-center space-x-3 mb-6">
+                <span className="capitalize bg-gray-100 text-gray-800 px-4 py-2 rounded-full text-sm font-medium">
+                  {item.condition}
+                </span>
+                <span className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium">
+                  {item.category}
+                </span>
+              </div>
+              <div className="text-5xl font-bold text-gray-900 mb-8">
+                {formatKRW(convertToKRW(item.price))}
               </div>
             </div>
-          )}
 
-          {/* Seller Info */}
-          <div className="border-t pt-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Seller Information</h3>
-            <div className="flex items-center space-x-4 mb-4">
-              <img
-                src={item.sellerAvatar}
-                alt={item.sellerName}
-                className="h-12 w-12 rounded-full object-cover"
-              />
-              <div className="flex-1">
-                <Link
-                  to={`/user/${item.sellerId}`}
-                  className="font-medium text-gray-900 hover:text-blue-600"
+            {/* Action Buttons */}
+            {user && user.id !== item.sellerId && (
+              <div className="flex space-x-4 mb-8">
+                <button
+                  onClick={() => setShowPurchaseModal(true)}
+                  className="flex-1 bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-3 shadow-md"
                 >
-                  {item.sellerName}
-                </Link>
-                <div className="flex items-center space-x-1 text-sm text-gray-600">
-                  <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                  <span>{item.sellerRating} rating</span>
-                </div>
-              </div>
-              {user && user.id !== item.sellerId && (
+                  <ShoppingCart className="h-6 w-6" />
+                  <span>Buy Now</span>
+                </button>
                 <button
                   onClick={() => setShowMessageModal(true)}
-                  className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
+                  className="flex-1 border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center space-x-3"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Message</span>
+                  <MessageCircle className="h-6 w-6" />
+                  <span>Chat with Seller</span>
                 </button>
-              )}
+              </div>
+            )}
+
+            {/* Description */}
+            <div className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Description</h3>
+              <p className="text-gray-700 leading-relaxed text-lg">{item.description}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
-              <div className="flex items-center space-x-2">
-                <MapPin className="h-4 w-4" />
-                <span>{item.location}</span>
+            {/* Item Stats */}
+            <div className="grid grid-cols-2 gap-6 mb-8 text-gray-600">
+              <div className="flex items-center space-x-3">
+                <Eye className="h-5 w-5" />
+                <span className="font-medium">{item.views} views</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <Calendar className="h-4 w-4" />
-                <span>Posted {new Date(item.postedDate).toLocaleDateString()}</span>
+              <div className="flex items-center space-x-3">
+                <MessageCircle className="h-5 w-5" />
+                <span className="font-medium">{item.messages} messages</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <Eye className="h-4 w-4" />
-                <span>{item.views} views</span>
+              <div className="flex items-center space-x-3">
+                <Calendar className="h-5 w-5" />
+                <span className="font-medium">Posted {new Date(item.createdAt).toLocaleDateString()}</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <Heart className="h-4 w-4" />
-                <span>{item.likes} likes</span>
+              <div className="flex items-center space-x-3">
+                <MapPin className="h-5 w-5" />
+                <span className="font-medium">{university?.short || 'Unknown'}</span>
+              </div>
+            </div>
+
+            {/* Seller Info */}
+            <div className="border-t pt-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-6">Seller Information</h3>
+              <div className="flex items-center space-x-4">
+                <img
+                  src={`https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face`}
+                  alt={item.sellerName}
+                  className="h-16 w-16 rounded-full object-cover"
+                />
+                <div className="flex-1">
+                  <div className="font-semibold text-gray-900 text-lg">{item.sellerName}</div>
+                  <div className="flex items-center space-x-2 text-gray-600">
+                    <Star className="h-5 w-5 text-yellow-400 fill-current" />
+                    <span className="font-medium">4.8 rating • {university?.short}</span>
+                  </div>
+                </div>
+                {user && user.id !== item.sellerId && (
+                  <button
+                    onClick={() => setShowMessageModal(true)}
+                    className="bg-gray-100 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                  >
+                    Message
+                  </button>
+                )}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Multi-language Message Modal */}
+      {/* Purchase Modal */}
+      {showPurchaseModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
+            <div className="p-8">
+              <h3 className="text-2xl font-semibold text-gray-900 mb-6">Confirm Purchase</h3>
+              <div className="mb-8">
+                <div className="flex items-center space-x-4 mb-6">
+                  <img
+                    src={item.images[0]}
+                    alt={item.title}
+                    className="w-20 h-20 object-cover rounded-xl"
+                  />
+                  <div>
+                    <h4 className="font-semibold text-gray-900 text-lg">{item.title}</h4>
+                    <p className="text-gray-600">Seller: {item.sellerName}</p>
+                  </div>
+                </div>
+                <div className="border-t pt-6">
+                  <div className="flex justify-between items-center text-2xl font-bold">
+                    <span>Total:</span>
+                    <span>{formatKRW(convertToKRW(item.price))}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex space-x-4">
+                <button
+                  onClick={() => setShowPurchaseModal(false)}
+                  className="flex-1 border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handlePurchase}
+                  className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 font-medium"
+                >
+                  Confirm Purchase
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Message Modal */}
       {showMessageModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-semibold text-gray-900">Contact Seller</h3>
+          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="p-8">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-2xl font-semibold text-gray-900">Contact Seller</h3>
                 <button
                   onClick={() => setShowMessageModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-400 hover:text-gray-600 p-2"
                 >
-                  ×
+                  <X className="h-6 w-6" />
                 </button>
               </div>
 
               {/* Language Selection */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  <Globe className="h-4 w-4 inline mr-2" />
+              <div className="mb-8">
+                <label className="block text-lg font-semibold text-gray-700 mb-4">
+                  <Globe className="h-5 w-5 inline mr-2" />
                   Choose Language
                 </label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {languages.map((lang) => (
                     <button
                       key={lang.code}
                       onClick={() => setSelectedLanguage(lang.code)}
-                      className={`p-3 rounded-lg border text-left transition-colors ${
+                      className={`p-4 rounded-xl border-2 text-left transition-colors ${
                         selectedLanguage === lang.code
                           ? 'border-blue-500 bg-blue-50 text-blue-700'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <div className="flex items-center space-x-2">
-                        <span className="text-lg">{lang.flag}</span>
+                      <div className="flex items-center space-x-3">
+                        <span className="text-xl">{lang.flag}</span>
                         <span className="font-medium">{lang.name}</span>
                       </div>
                     </button>
@@ -288,25 +381,25 @@ export default function ItemDetail() {
               </div>
 
               {/* Message Templates */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-3">
+              <div className="mb-8">
+                <label className="block text-lg font-semibold text-gray-700 mb-4">
                   Quick Templates
                 </label>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {Object.keys(translations.en).map((templateKey) => (
                     <button
                       key={templateKey}
                       onClick={() => handleTemplateSelect(templateKey)}
-                      className={`w-full p-3 text-left rounded-lg border transition-colors ${
+                      className={`w-full p-4 text-left rounded-xl border-2 transition-colors ${
                         selectedTemplate === templateKey
                           ? 'border-blue-500 bg-blue-50'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <div className="font-medium text-gray-900 capitalize mb-1">
+                      <div className="font-semibold text-gray-900 capitalize mb-2">
                         {templateKey.replace(/([A-Z])/g, ' $1').trim()}
                       </div>
-                      <div className="text-sm text-gray-600">
+                      <div className="text-gray-600">
                         {translations[selectedLanguage as keyof typeof translations][templateKey as keyof typeof translations.en]
                           .replace('{item}', item.title)
                           .replace('{price}', formatKRW(convertToKRW(Math.floor(item.price * 0.9))))}
@@ -317,30 +410,30 @@ export default function ItemDetail() {
               </div>
 
               {/* Custom Message */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+              <div className="mb-8">
+                <label className="block text-lg font-semibold text-gray-700 mb-3">
                   Your Message
                 </label>
                 <textarea
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  className="w-full h-32 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  className="w-full h-40 p-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-lg"
                   placeholder="Type your message here..."
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="flex space-x-3">
+              <div className="flex space-x-4">
                 <button
                   onClick={() => setShowMessageModal(false)}
-                  className="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1 border-2 border-gray-300 text-gray-700 px-6 py-4 rounded-xl hover:bg-gray-50 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSendMessage}
                   disabled={!customMessage.trim()}
-                  className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 bg-blue-600 text-white px-6 py-4 rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                 >
                   Send Message
                 </button>
