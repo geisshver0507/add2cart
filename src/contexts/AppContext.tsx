@@ -13,6 +13,7 @@ export interface MarketplaceItem {
   sellerAvatar: string;
   sellerRating: number;
   location: string;
+  university: string;
   postedDate: string;
   views: number;
   likes: number;
@@ -28,7 +29,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-// Demo marketplace items
+// Demo marketplace items with proper university fields
 const demoItems: MarketplaceItem[] = [
   {
     id: '1',
@@ -46,6 +47,7 @@ const demoItems: MarketplaceItem[] = [
     sellerAvatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
     sellerRating: 4.9,
     location: 'Seoul National University',
+    university: 'snu',
     postedDate: '2024-01-15',
     views: 234,
     likes: 45,
@@ -73,6 +75,7 @@ const demoItems: MarketplaceItem[] = [
     sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
     sellerRating: 4.7,
     location: 'Yonsei University',
+    university: 'yonsei',
     postedDate: '2024-01-14',
     views: 156,
     likes: 23
@@ -93,6 +96,7 @@ const demoItems: MarketplaceItem[] = [
     sellerAvatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
     sellerRating: 4.8,
     location: 'Korea University',
+    university: 'korea',
     postedDate: '2024-01-13',
     views: 189,
     likes: 34
@@ -113,6 +117,7 @@ const demoItems: MarketplaceItem[] = [
     sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
     sellerRating: 4.9,
     location: 'Hanyang University',
+    university: 'hanyang',
     postedDate: '2024-01-12',
     views: 298,
     likes: 67
@@ -132,7 +137,8 @@ const demoItems: MarketplaceItem[] = [
     sellerName: 'Lisa Wang',
     sellerAvatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
     sellerRating: 4.6,
-    location: 'Ewha University',
+    location: 'Ewha Womans University',
+    university: 'ewha',
     postedDate: '2024-01-11',
     views: 145,
     likes: 28
@@ -153,6 +159,7 @@ const demoItems: MarketplaceItem[] = [
     sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
     sellerRating: 4.8,
     location: 'Seoul National University',
+    university: 'snu',
     postedDate: '2024-01-10',
     views: 112,
     likes: 19
@@ -172,7 +179,8 @@ const demoItems: MarketplaceItem[] = [
     sellerName: 'Alex Kim',
     sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
     sellerRating: 4.7,
-    location: 'Yonsei University',
+    location: 'Sogang University',
+    university: 'sogang',
     postedDate: '2024-01-09',
     views: 203,
     likes: 41
@@ -192,10 +200,95 @@ const demoItems: MarketplaceItem[] = [
     sellerName: 'Jenny Park',
     sellerAvatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
     sellerRating: 4.9,
-    location: 'Korea University',
+    location: 'Sungkyunkwan University',
+    university: 'sungkyunkwan',
     postedDate: '2024-01-08',
     views: 167,
     likes: 32
+  },
+  {
+    id: '9',
+    title: 'iPad Pro 11" with Apple Pencil',
+    description: 'Perfect for digital note-taking and design work. Includes Apple Pencil 2nd gen and keyboard case. Great for art and engineering students.',
+    price: 850,
+    images: [
+      'https://images.pexels.com/photos/1334597/pexels-photo-1334597.jpeg',
+      'https://images.pexels.com/photos/1029757/pexels-photo-1029757.jpeg'
+    ],
+    category: 'Electronics',
+    condition: 'like-new',
+    sellerId: 'seller-9',
+    sellerName: 'Chris Lee',
+    sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
+    sellerRating: 4.8,
+    location: 'Hongik University',
+    university: 'hongik',
+    postedDate: '2024-01-07',
+    views: 312,
+    likes: 58
+  },
+  {
+    id: '10',
+    title: 'Engineering Textbooks Set',
+    description: 'Complete set of mechanical engineering textbooks. Thermodynamics, Fluid Mechanics, and Materials Science. Excellent condition.',
+    price: 180,
+    images: [
+      'https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg',
+      'https://images.pexels.com/photos/1370295/pexels-photo-1370295.jpeg'
+    ],
+    category: 'Books',
+    condition: 'good',
+    sellerId: 'seller-10',
+    sellerName: 'Kevin Park',
+    sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
+    sellerRating: 4.6,
+    location: 'Korea University',
+    university: 'korea',
+    postedDate: '2024-01-06',
+    views: 89,
+    likes: 15
+  },
+  {
+    id: '11',
+    title: 'Gaming Monitor 27" 144Hz',
+    description: 'High refresh rate gaming monitor perfect for competitive gaming and streaming. Excellent color accuracy and minimal input lag.',
+    price: 450,
+    images: [
+      'https://images.pexels.com/photos/777001/pexels-photo-777001.jpeg',
+      'https://images.pexels.com/photos/1029757/pexels-photo-1029757.jpeg'
+    ],
+    category: 'Electronics',
+    condition: 'like-new',
+    sellerId: 'seller-11',
+    sellerName: 'James Park',
+    sellerAvatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
+    sellerRating: 4.8,
+    location: 'Seoul National University',
+    university: 'snu',
+    postedDate: '2024-01-05',
+    views: 178,
+    likes: 29
+  },
+  {
+    id: '12',
+    title: 'Business Textbooks Bundle',
+    description: 'Complete business administration textbook set including Marketing, Finance, and Management. Perfect for business majors.',
+    price: 120,
+    images: [
+      'https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg',
+      'https://images.pexels.com/photos/1370295/pexels-photo-1370295.jpeg'
+    ],
+    category: 'Books',
+    condition: 'good',
+    sellerId: 'seller-12',
+    sellerName: 'Michelle Kim',
+    sellerAvatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
+    sellerRating: 4.7,
+    location: 'Yonsei University',
+    university: 'yonsei',
+    postedDate: '2024-01-04',
+    views: 95,
+    likes: 18
   }
 ];
 

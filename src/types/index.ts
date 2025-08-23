@@ -19,7 +19,7 @@ export interface Item {
   description: string;
   price: number;
   category: string;
-  condition: 'new' | 'used' | 'refurbished';
+  condition: 'new' | 'like-new' | 'good' | 'fair';
   images: string[];
   sellerId: string;
   sellerName: string;

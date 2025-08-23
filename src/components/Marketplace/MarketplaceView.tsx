@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Filter, Grid, List, Star, Heart, Eye } from 'lucide-react';
+import { Search, Filter, Grid, List, Star, Heart, Eye, MapPin, ChevronDown } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
 
@@ -8,16 +8,31 @@ export default function MarketplaceView() {
   const { items } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedUniversity, setSelectedUniversity] = useState('all');
+  const [showUniversityDropdown, setShowUniversityDropdown] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState('newest');
 
   const categories = ['all', 'Electronics', 'Books', 'Furniture', 'Appliances', 'Transportation'];
 
+  const universities = [
+    { value: 'all', label: 'All Universities', short: 'All Universities' },
+    { value: 'snu', label: 'Seoul National University', short: 'SNU' },
+    { value: 'yonsei', label: 'Yonsei University', short: 'Yonsei' },
+    { value: 'korea', label: 'Korea University', short: 'Korea' },
+    { value: 'hanyang', label: 'Hanyang University', short: 'Hanyang' },
+    { value: 'sogang', label: 'Sogang University', short: 'Sogang' },
+    { value: 'sungkyunkwan', label: 'Sungkyunkwan University', short: 'SKKU' },
+    { value: 'ewha', label: 'Ewha Womans University', short: 'Ewha' },
+    { value: 'hongik', label: 'Hongik University', short: 'Hongik' }
+  ];
+
   const filteredItems = items.filter(item => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+    const matchesUniversity = selectedUniversity === 'all' || item.university === selectedUniversity;
+    return matchesSearch && matchesCategory && matchesUniversity;
   });
 
   const sortedItems = [...filteredItems].sort((a, b) => {
@@ -33,6 +48,13 @@ export default function MarketplaceView() {
     }
   });
 
+  const handleUniversitySelect = (universityValue: string) => {
+    setSelectedUniversity(universityValue);
+    setShowUniversityDropdown(false);
+  };
+
+  const selectedUniversityLabel = universities.find(u => u.value === selectedUniversity)?.short || 'All Universities';
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
@@ -41,23 +63,60 @@ export default function MarketplaceView() {
         <p className="text-gray-600">Discover amazing deals from your fellow students</p>
       </div>
 
+      {/* Search Bar with University Dropdown */}
+      <div className="flex gap-4 mb-6">
+        {/* Search Bar */}
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search items..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm"
+          />
+        </div>
+
+        {/* University Location Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setShowUniversityDropdown(!showUniversityDropdown)}
+            className="flex items-center space-x-2 px-4 py-3 border border-gray-300 rounded-lg hover:shadow-md transition-all duration-200 bg-white min-w-[200px] justify-between"
+          >
+            <div className="flex items-center space-x-2">
+              <MapPin className="h-5 w-5 text-gray-400" />
+              <span className="text-gray-700">{selectedUniversityLabel}</span>
+            </div>
+            <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${showUniversityDropdown ? 'rotate-180' : ''}`} />
+          </button>
+
+          {/* Dropdown Menu */}
+          {showUniversityDropdown && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
+              {universities.map((university) => (
+                <button
+                  key={university.value}
+                  onClick={() => handleUniversitySelect(university.value)}
+                  className={`w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                    selectedUniversity === university.value ? 'bg-blue-50 font-medium text-blue-700' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-900">{university.label}</span>
+                    {selectedUniversity === university.value && (
+                      <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Search and Filters */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
         <div className="flex flex-col lg:flex-row gap-4">
-          {/* Search */}
-          <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search items..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-
           {/* Category Filter */}
           <div className="lg:w-48">
             <select
@@ -109,6 +168,11 @@ export default function MarketplaceView() {
       <div className="mb-6">
         <p className="text-gray-600">
           Showing {sortedItems.length} of {items.length} items
+          {selectedUniversity !== 'all' && (
+            <span className="ml-2 text-gray-500">
+              from {universities.find(u => u.value === selectedUniversity)?.short}
+            </span>
+          )}
         </p>
       </div>
 
@@ -131,11 +195,6 @@ export default function MarketplaceView() {
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</span>
-                  {item.highestBid && (
-                    <span className="text-sm text-green-600 font-medium">
-                      Highest: {formatKRW(convertToKRW(item.highestBid))}
-                    </span>
-                  )}
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
                   {item.title}
@@ -145,8 +204,8 @@ export default function MarketplaceView() {
                 </p>
                 <div className="flex items-center justify-between text-sm text-gray-500">
                   <div className="flex items-center space-x-1">
-                    <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                    <span>{item.sellerRating}</span>
+                    <MapPin className="h-4 w-4 text-gray-400" />
+                    <span>{universities.find(u => u.value === item.university)?.short || item.location}</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <div className="flex items-center space-x-1">
@@ -183,11 +242,6 @@ export default function MarketplaceView() {
                   </h3>
                   <div className="text-right">
                     <div className="text-2xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</div>
-                    {item.highestBid && (
-                      <div className="text-sm text-green-600 font-medium">
-                        Highest: {formatKRW(convertToKRW(item.highestBid))}
-                      </div>
-                    )}
                   </div>
                 </div>
                 <p className="text-gray-600 mb-4 line-clamp-2">{item.description}</p>
@@ -201,8 +255,8 @@ export default function MarketplaceView() {
                     <div>
                       <div className="font-medium text-gray-900">{item.sellerName}</div>
                       <div className="flex items-center space-x-1 text-sm text-gray-500">
-                        <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                        <span>{item.sellerRating}</span>
+                        <MapPin className="h-3 w-3" />
+                        <span>{universities.find(u => u.value === item.university)?.short || item.location}</span>
                       </div>
                     </div>
                   </div>
@@ -230,7 +284,12 @@ export default function MarketplaceView() {
             <Search className="h-16 w-16 mx-auto" />
           </div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
-          <p className="text-gray-600">Try adjusting your search or filters</p>
+          <p className="text-gray-600">
+            {selectedUniversity !== 'all' 
+              ? `No items available from ${universities.find(u => u.value === selectedUniversity)?.short}. Try selecting a different university.`
+              : 'Try adjusting your search or filters'
+            }
+          </p>
         </div>
       )}
     </div>
