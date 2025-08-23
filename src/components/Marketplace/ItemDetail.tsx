@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, ShoppingCart, Globe, ChevronLeft, ChevronRight, X, DollarSign, Clock } from 'lucide-react';
+import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, ShoppingCart, Globe, ChevronLeft, ChevronRight, X, DollarSign, Clock, Flag } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
+import ReportModal from './ReportModal';
 
 const languages = [
   { code: 'en', name: 'English', flag: '🇺🇸' },
@@ -65,13 +66,14 @@ const universities = [
 export default function ItemDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { items, addMessage, updateItem } = useApp();
+  const { items, addMessage, updateItemPrice } = useApp();
   const { user } = useAuth();
   
   const [selectedImage, setSelectedImage] = useState(0);
   const [showMessageModal, setShowMessageModal] = useState(false);
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [showBidModal, setShowBidModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -81,9 +83,6 @@ export default function ItemDetail() {
   const [bidDays, setBidDays] = useState('7');
 
   const item = items.find(item => item.id === id);
-
-  // Mock highest bid data (in real app, this would come from database)
-  const [highestBid, setHighestBid] = useState<{price: number, bidder: string, validUntil: Date} | null>(null);
 
   if (!item) {
     return (
@@ -102,9 +101,9 @@ export default function ItemDetail() {
   }
 
   const university = universities.find(u => u.value === item.university);
-  const displayPrice = highestBid ? highestBid.price : item.price;
+  const displayPrice = item.currentBid ? item.currentBid.price : item.price;
   const displayPriceKRW = convertToKRW(displayPrice);
-  const priceLabel = highestBid ? "(Highest Offer)" : "";
+  const priceLabel = item.currentBid ? "(Highest Offer)" : "";
 
   // Helper function to format number input for KRW display
   const formatNumberInput = (value: string) => {
@@ -188,12 +187,8 @@ export default function ItemDetail() {
       // Convert KRW back to USD for storage (reverse conversion)
       const bidAmountUSD = bidAmountKRW / 1300;
 
-      // Update highest bid
-      setHighestBid({
-        price: bidAmountUSD,
-        bidder: user.name,
-        validUntil: validUntil
-      });
+      // Update the item price globally across the entire app
+      updateItemPrice(item.id, bidAmountUSD, user.name, validUntil);
 
       // Send message to seller
       const message = `I've placed a bid of ${formatKRW(bidAmountKRW)} for your ${item.title}. This bid is valid until ${validUntil.toLocaleDateString()}.`;
@@ -206,7 +201,7 @@ export default function ItemDetail() {
         content: message
       });
 
-      alert('Your bid has been placed successfully!');
+      alert('Your bid has been placed successfully! The price has been updated across the app.');
       setShowBidModal(false);
       setBidPrice('');
       setBidDays('7');
@@ -285,6 +280,15 @@ export default function ItemDetail() {
                 <button className="p-3 bg-white text-gray-600 hover:text-blue-500 rounded-full shadow-lg transition-all">
                   <Share2 className="h-5 w-5" />
                 </button>
+                {user && user.id !== item.sellerId && (
+                  <button
+                    onClick={() => setShowReportModal(true)}
+                    className="p-3 bg-white text-gray-600 hover:text-red-500 rounded-full shadow-lg transition-all"
+                    title="Report this listing"
+                  >
+                    <Flag className="h-5 w-5" />
+                  </button>
+                )}
               </div>
             </div>
             
@@ -323,6 +327,11 @@ export default function ItemDetail() {
               {priceLabel && (
                 <div className="text-lg text-green-600 font-semibold mb-6">
                   {priceLabel}
+                  {item.currentBid && (
+                    <div className="text-sm text-gray-600 mt-1">
+                      by {item.currentBid.bidder} • Valid until {item.currentBid.validUntil.toLocaleDateString()}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -397,18 +406,34 @@ export default function ItemDetail() {
                   </div>
                 </div>
                 {user && user.id !== item.sellerId && (
-                  <button
-                    onClick={() => setShowMessageModal(true)}
-                    className="bg-gray-100 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-200 transition-colors font-medium"
-                  >
-                    Message
-                  </button>
+                  <div className="flex space-x-3">
+                    <button
+                      onClick={() => setShowMessageModal(true)}
+                      className="bg-gray-100 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                    >
+                      Message
+                    </button>
+                    <button
+                      onClick={() => setShowReportModal(true)}
+                      className="text-gray-500 hover:text-red-500 p-3 rounded-xl hover:bg-red-50 transition-colors"
+                      title="Report seller"
+                    >
+                      <Flag className="h-5 w-5" />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Report Modal */}
+      <ReportModal
+        isOpen={showReportModal}
+        onClose={() => setShowReportModal(false)}
+        item={item}
+      />
 
       {/* Offer Price Modal */}
       {showOfferModal && (

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AppProvider } from './contexts/AppContext';
+import { WishlistProvider } from './contexts/WishlistContext';
 import Navbar from './components/Layout/Navbar';
 import Homepage from './components/Homepage/Homepage';
 import Marketplace from './components/Marketplace/Marketplace';
@@ -12,6 +13,7 @@ import Messages from './components/Messages/Messages';
 import BitsProfile from './components/Profile/BitsProfile';
 import ProtectedProfile from './components/Profile/ProtectedProfile';
 import UserProfileView from './components/Profile/UserProfileView';
+import WishlistPage from './components/Wishlist/WishlistPage';
 import LoginForm from './components/Auth/LoginForm';
 
 function AppContent() {
@@ -43,6 +45,12 @@ function AppContent() {
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/user/:userId" element={<UserProfileView />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route 
+              path="/wishlist" 
+              element={
+                user ? <WishlistPage /> : <Navigate to="/" />
+              } 
+            />
             <Route 
               path="/admin" 
               element={
@@ -76,9 +84,11 @@ function App() {
   return (
     <AuthProvider>
       <AppProvider>
-        <Router>
-          <AppContent />
-        </Router>
+        <WishlistProvider>
+          <Router>
+            <AppContent />
+          </Router>
+        </WishlistProvider>
       </AppProvider>
     </AuthProvider>
   );

@@ -1,12 +1,19 @@
 import React, { useState } from 'react';
-import { Camera, Edit, Save, X, MapPin, Calendar, Star, Shield, Package, ShoppingBag, MessageSquare, Eye, Heart, TrendingUp, Award, Clock, Sparkles, Zap } from 'lucide-react';
+import {
+  Camera, Edit, Save, X, MapPin, Calendar, Star, Shield, Package,
+  ShoppingBag, MessageSquare, Eye, Heart, TrendingUp, Award,
+  Clock, Sparkles, Zap, Plus, MoreHorizontal
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
+import NewListingForm from './NewListingForm';
 
 export default function UserProfile() {
   const { user, updateUser } = useAuth();
   const { items } = useApp();
   const [isEditing, setIsEditing] = useState(false);
+  const [showNewListing, setShowNewListing] = useState(false);
   const [activeTab, setActiveTab] = useState('listings');
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -15,10 +22,11 @@ export default function UserProfile() {
     languages: user?.languages || []
   });
 
-  // Get user's listings
+  if (!user) return null;
+
+  // User data
   const userListings = items.filter(item => item.sellerId === user?.id);
-  
-  // Mock data for purchases and reviews
+
   const userPurchases = [
     {
       id: '1',
@@ -90,470 +98,338 @@ export default function UserProfile() {
     setIsEditing(false);
   };
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
+  const handleNewListingSuccess = () => {
+    setShowNewListing(false);
+    setActiveTab('listings'); // Switch to listings tab to show the new item
+  };
+
+  const renderStars = (rating: number) => (
+    Array.from({ length: 5 }, (_, i) => (
       <Star
         key={i}
-        className={`h-4 w-4 ${
-          i < Math.floor(rating) ? 'text-amber-400 fill-current' : 'text-gray-300'
-        }`}
+        className={`h-4 w-4 ${i < Math.floor(rating) ? 'text-amber-400 fill-current' : 'text-gray-300'}`}
       />
-    ));
-  };
+    ))
+  );
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'delivered':
-      case 'completed':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      case 'pending':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
-      case 'cancelled':
-        return 'bg-rose-100 text-rose-800 border-rose-200';
-      default:
-        return 'bg-slate-100 text-slate-800 border-slate-200';
+      case 'completed': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      case 'pending': return 'bg-amber-100 text-amber-800 border-amber-200';
+      case 'cancelled': return 'bg-rose-100 text-rose-800 border-rose-200';
+      default: return 'bg-slate-100 text-slate-800 border-slate-200';
     }
   };
 
-  if (!user) return null;
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Enhanced Profile Header with Beautiful Banner */}
-      <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden mb-8 relative">
-        {/* Stunning Gradient Banner */}
-        <div className="relative h-48 bg-gradient-to-br from-violet-600 via-purple-600 to-blue-600 overflow-hidden">
-          {/* Animated Background Elements */}
-          <div className="absolute inset-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-cyan-500/20"></div>
-          <div className="absolute top-0 left-0 w-full h-full">
-            <div className="absolute top-4 left-8 w-32 h-32 bg-white/10 rounded-full blur-xl animate-pulse"></div>
-            <div className="absolute top-12 right-12 w-24 h-24 bg-yellow-300/20 rounded-full blur-lg animate-bounce"></div>
-            <div className="absolute bottom-8 left-1/3 w-20 h-20 bg-pink-300/20 rounded-full blur-md"></div>
-          </div>
-          {/* Decorative Pattern */}
-          <div className="absolute inset-0 opacity-10">
-            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <defs>
-                <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                  <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" strokeWidth="0.5"/>
-                </pattern>
-              </defs>
-              <rect width="100" height="100" fill="url(#grid)" />
-            </svg>
-          </div>
-        </div>
-
-        <div className="px-8 pb-8">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:space-x-8 -mt-24">
-            {/* Profile Picture with Glow Effect */}
-            <div className="relative mb-6 lg:mb-0 group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-300"></div>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Clean Profile Header */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-6">
+        {/* Profile Info Section */}
+        <div className="px-6 py-6">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-6">
+            {/* Profile Picture */}
+            <div className="relative mb-6 sm:mb-0">
               <img
                 src={user.avatar}
                 alt={user.name}
-                className="relative h-48 w-48 rounded-full border-6 border-white object-cover shadow-2xl"
+                className="h-24 w-24 rounded-full object-cover shadow-lg bg-white"
               />
-              <button className="absolute bottom-4 right-4 bg-gradient-to-r from-violet-600 to-purple-600 text-white p-4 rounded-full hover:from-violet-700 hover:to-purple-700 shadow-xl transition-all transform hover:scale-110 group">
-                <Camera className="h-5 w-5" />
-                <div className="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <button className="absolute bottom-1 right-1 bg-gray-800 text-white p-1.5 rounded-full hover:bg-gray-700 transition-colors">
+                <Camera className="h-3 w-3" />
               </button>
             </div>
-            
-            <div className="flex-1 pt-8">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-                <div className="mb-6 lg:mb-0">
-                  <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-900 via-purple-900 to-slate-900 bg-clip-text text-transparent mb-3">
-                    {user.name}
-                  </h1>
-                  <p className="text-slate-600 mb-4 text-lg">{user.email}</p>
+
+            {/* Name and Basic Info */}
+            <div className="flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                <div className="mb-4 sm:mb-0">
+                  <h1 className="text-3xl font-bold text-gray-900 mb-2">{user.name}</h1>
+                  <p className="text-lg text-gray-600 mb-3">{user.bio || 'Student at University'}</p>
                   
-                  <div className="flex flex-wrap items-center gap-4 mb-6">
-                    <div className="flex items-center space-x-2 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 rounded-2xl border border-amber-200">
-                      <Star className="h-5 w-5 text-amber-500 fill-current" />
-                      <span className="font-bold text-amber-800">{user.reputation || '4.8'}</span>
-                      <span className="text-amber-600 text-sm font-medium">(47 reviews)</span>
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 mb-4">
+                    <div className="flex items-center space-x-1">
+                      <MapPin className="h-4 w-4" />
+                      <span>{user.location}</span>
                     </div>
-                    
-                    <div className="flex items-center space-x-2 bg-gradient-to-r from-emerald-50 to-teal-50 px-4 py-3 rounded-2xl border border-emerald-200">
-                      <Shield className="h-5 w-5 text-emerald-600" />
-                      <span className="text-emerald-800 font-bold">Verified</span>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2 bg-gradient-to-r from-violet-50 to-purple-50 px-4 py-3 rounded-2xl border border-violet-200">
-                      <Zap className="h-5 w-5 text-violet-600" />
-                      <span className="font-bold text-violet-800">{user.bits}</span>
-                      <span className="text-violet-600 text-sm font-medium">bits</span>
+                    <span className="text-gray-400">•</span>
+                    <div className="flex items-center space-x-1">
+                      <Calendar className="h-4 w-4" />
+                      <span>Joined {new Date(user.joinedDate || '2023-09-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600">
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="h-4 w-4 text-slate-500" />
-                      <span className="font-medium">{user.location}</span>
+                  {/* Stats Row */}
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex items-center space-x-2 bg-blue-50 px-3 py-1 rounded-full">
+                      <Star className="h-4 w-4 text-amber-500 fill-current" />
+                      <span className="font-semibold text-gray-900">{user.reputation || '4.8'}</span>
+                      <span className="text-gray-600 text-sm">(47 reviews)</span>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Calendar className="h-4 w-4 text-slate-500" />
-                      <span className="font-medium">Joined {new Date(user.joinedDate || '2023-09-01').toLocaleDateString()}</span>
+                    <div className="flex items-center space-x-2 bg-green-50 px-3 py-1 rounded-full">
+                      <Shield className="h-4 w-4 text-green-600" />
+                      <span className="text-green-700 font-medium">Verified</span>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Clock className="h-4 w-4 text-emerald-500" />
-                      <span className="text-emerald-600 font-medium">Usually responds within 2 hours</span>
+                    <div className="flex items-center space-x-2 bg-purple-50 px-3 py-1 rounded-full">
+                      <Zap className="h-4 w-4 text-purple-600" />
+                      <span className="font-semibold text-gray-900">{user.bits}</span>
+                      <span className="text-gray-600 text-sm">bits</span>
                     </div>
                   </div>
                 </div>
-                
-                <button
-                  onClick={() => setIsEditing(!isEditing)}
-                  className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white px-8 py-4 rounded-2xl hover:from-violet-700 hover:via-purple-700 hover:to-indigo-700 flex items-center space-x-3 shadow-xl transition-all transform hover:scale-105 hover:shadow-2xl group"
-                >
-                  <Edit className="h-5 w-5 group-hover:rotate-12 transition-transform" />
-                  <span className="font-semibold">Edit Profile</span>
-                </button>
+
+                {/* Action Buttons */}
+                <div className="flex space-x-3 mt-4 sm:mt-0">
+                  <button
+                    onClick={() => setShowNewListing(true)}
+                    className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2 transition-colors"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>New Listing</span>
+                  </button>
+                  <button
+                    onClick={() => setIsEditing(!isEditing)}
+                    className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 flex items-center space-x-2 transition-colors"
+                  >
+                    <Edit className="h-4 w-4" />
+                    <span>Edit Profile</span>
+                  </button>
+                  <button className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                    <MoreHorizontal className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Additional Info Bar */}
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <div className="flex flex-wrap items-center gap-6 text-sm">
+              <div className="flex items-center space-x-2 text-gray-600">
+                <Clock className="h-4 w-4 text-green-500" />
+                <span className="text-green-600 font-medium">Usually responds within 2 hours</span>
+              </div>
+              <div className="flex items-center space-x-2 text-gray-600">
+                <Package className="h-4 w-4" />
+                <span><strong>{userListings.length}</strong> active listings</span>
+              </div>
+              <div className="flex items-center space-x-2 text-gray-600">
+                <TrendingUp className="h-4 w-4" />
+                <span><strong>32</strong> successful sales</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Beautiful Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl shadow-lg border border-blue-200 p-6 hover:shadow-xl transition-all transform hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-blue-700 mb-1">Active Listings</p>
-              <p className="text-3xl font-bold text-blue-900">{userListings.length}</p>
+      {/* New Listing Form Modal */}
+      {showNewListing && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">Create New Listing</h2>
+              <button
+                onClick={() => setShowNewListing(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X className="h-6 w-6" />
+              </button>
             </div>
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg">
-              <Package className="h-7 w-7 text-white" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-gradient-to-br from-emerald-50 to-teal-100 rounded-2xl shadow-lg border border-emerald-200 p-6 hover:shadow-xl transition-all transform hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-emerald-700 mb-1">Total Sales</p>
-              <p className="text-3xl font-bold text-emerald-900">32</p>
-            </div>
-            <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-4 shadow-lg">
-              <TrendingUp className="h-7 w-7 text-white" />
+            <div className="p-6">
+              <NewListingForm onSuccess={handleNewListingSuccess} />
             </div>
           </div>
         </div>
-        
-        <div className="bg-gradient-to-br from-purple-50 to-violet-100 rounded-2xl shadow-lg border border-purple-200 p-6 hover:shadow-xl transition-all transform hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-purple-700 mb-1">Purchases</p>
-              <p className="text-3xl font-bold text-purple-900">{userPurchases.length}</p>
-            </div>
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-4 shadow-lg">
-              <ShoppingBag className="h-7 w-7 text-white" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-gradient-to-br from-amber-50 to-orange-100 rounded-2xl shadow-lg border border-amber-200 p-6 hover:shadow-xl transition-all transform hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-amber-700 mb-1">Reviews</p>
-              <p className="text-3xl font-bold text-amber-900">{userReviews.length}</p>
-            </div>
-            <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-4 shadow-lg">
-              <Award className="h-7 w-7 text-white" />
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Main Content */}
-        <div className="lg:col-span-3">
-          {/* Enhanced Edit Form */}
-          {isEditing && (
-            <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 mb-8">
-              <h2 className="text-2xl font-bold text-slate-900 mb-8 flex items-center space-x-2">
-                <Sparkles className="h-6 w-6 text-purple-600" />
-                <span>Edit Profile</span>
-              </h2>
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3">Name</label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3">Bio</label>
-                  <textarea
-                    value={formData.bio}
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                    rows={4}
-                    className="w-full px-4 py-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                    placeholder="Tell others about yourself..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3">Location</label>
-                  <input
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    className="w-full px-4 py-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                    placeholder="Campus location"
-                  />
-                </div>
-                <div className="flex space-x-4">
-                  <button
-                    onClick={handleSave}
-                    className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-8 py-4 rounded-xl hover:from-emerald-700 hover:to-teal-700 flex items-center space-x-2 shadow-lg transition-all transform hover:scale-105"
-                  >
-                    <Save className="h-5 w-5" />
-                    <span className="font-semibold">Save Changes</span>
-                  </button>
-                  <button
-                    onClick={handleCancel}
-                    className="border-2 border-slate-300 text-slate-700 px-8 py-4 rounded-xl hover:bg-slate-50 flex items-center space-x-2 transition-all"
-                  >
-                    <X className="h-5 w-5" />
-                    <span className="font-semibold">Cancel</span>
-                  </button>
-                </div>
-              </div>
+      {/* Edit Form */}
+      {isEditing && (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Edit Profile</h2>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={e => setFormData({...formData, name: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
             </div>
-          )}
-
-          {/* Enhanced Tab Navigation */}
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 mb-8 overflow-hidden">
-            <div className="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100">
-              <nav className="flex space-x-8 px-8">
-                {[
-                  { id: 'listings', label: 'My Listings', icon: Package, count: userListings.length, color: 'blue' },
-                  { id: 'purchases', label: 'Purchases', icon: ShoppingBag, count: userPurchases.length, color: 'purple' },
-                  { id: 'reviews', label: 'Reviews', icon: MessageSquare, count: userReviews.length, color: 'amber' }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center space-x-3 py-6 px-2 border-b-3 font-semibold text-sm transition-all ${
-                      activeTab === tab.id
-                        ? `border-${tab.color}-500 text-${tab.color}-600`
-                        : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-                    }`}
-                  >
-                    <tab.icon className="h-5 w-5" />
-                    <span>{tab.label}</span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                      activeTab === tab.id 
-                        ? `bg-${tab.color}-100 text-${tab.color}-800` 
-                        : 'bg-slate-100 text-slate-600'
-                    }`}>
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
-              </nav>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Bio</label>
+              <textarea
+                value={formData.bio}
+                onChange={e => setFormData({...formData, bio: e.target.value})}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Tell others about yourself..."
+              />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
+              <input
+                type="text"
+                value={formData.location}
+                onChange={e => setFormData({...formData, location: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <div className="flex space-x-3">
+              <button 
+                onClick={handleSave} 
+                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 flex items-center space-x-2"
+              >
+                <Save className="h-4 w-4" />
+                <span>Save Changes</span>
+              </button>
+              <button 
+                onClick={handleCancel} 
+                className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
+              >
+                <X className="h-4 w-4" />
+                <span>Cancel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-            <div className="p-8">
-              {/* Enhanced Listings Tab */}
-              {activeTab === 'listings' && (
-                <div className="space-y-6">
-                  {userListings.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {userListings.map((item) => (
-                        <div key={item.id} className="bg-gradient-to-br from-white to-slate-50 border-2 border-slate-200 rounded-2xl p-6 hover:shadow-xl transition-all transform hover:-translate-y-1 hover:border-blue-300">
-                          <div className="flex space-x-4">
-                            <img
-                              src={item.images[0]}
-                              alt={item.title}
-                              className="h-24 w-24 rounded-xl object-cover shadow-lg"
-                            />
-                            <div className="flex-1">
-                              <h3 className="font-bold text-slate-900 mb-2 text-lg">{item.title}</h3>
-                              <p className="text-2xl font-bold text-blue-600 mb-3">${item.price}</p>
-                              <div className="flex items-center space-x-4 text-sm text-slate-600">
-                                <div className="flex items-center space-x-1 bg-slate-100 px-3 py-1 rounded-full">
-                                  <Eye className="h-4 w-4" />
-                                  <span className="font-medium">{item.views}</span>
-                                </div>
-                                <div className="flex items-center space-x-1 bg-rose-100 px-3 py-1 rounded-full text-rose-600">
-                                  <Heart className="h-4 w-4" />
-                                  <span className="font-medium">{item.likes}</span>
-                                </div>
+      {/* Content Tabs */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        {/* Tab Navigation */}
+        <div className="border-b border-gray-200">
+          <nav className="flex space-x-8 px-6">
+            {[
+              { id: 'listings', label: 'Listings', icon: Package, count: userListings.length },
+              { id: 'purchases', label: 'Purchases', icon: ShoppingBag, count: userPurchases.length },
+              { id: 'reviews', label: 'Reviews', icon: MessageSquare, count: userReviews.length }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                  activeTab === tab.id 
+                    ? 'border-blue-500 text-blue-600' 
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <tab.icon className="h-4 w-4" />
+                <span>{tab.label}</span>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  activeTab === tab.id ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-600'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {/* Tab Content */}
+        <div className="p-6">
+          {/* Listings Tab */}
+          {activeTab === 'listings' && (
+            <div className="space-y-4">
+              {userListings.length ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {userListings.map(item => {
+                    const displayPrice = item.currentBid?.price || item.price;
+                    const hasBid = !!item.currentBid;
+                    return (
+                      <div key={item.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        {hasBid && <div className="mb-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full inline-block">Highest Offer</div>}
+                        <div className="flex space-x-3">
+                          <img src={item.images[0]} alt={item.title} className="h-16 w-16 rounded-lg object-cover" />
+                          <div className="flex-1">
+                            <h3 className="font-medium text-gray-900 mb-1">{item.title}</h3>
+                            <p className="text-lg font-semibold text-gray-900 mb-2">{formatKRW(convertToKRW(displayPrice))}</p>
+                            {hasBid && <p className="text-sm text-green-600 mb-2">Bid by {item.currentBid?.bidder}</p>}
+                            <div className="flex items-center space-x-3 text-sm text-gray-500">
+                              <div className="flex items-center space-x-1">
+                                <Eye className="h-4 w-4" />
+                                <span>{item.views}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Heart className="h-4 w-4" />
+                                <span>{item.likes}</span>
                               </div>
                             </div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-16">
-                      <div className="bg-gradient-to-br from-slate-100 to-slate-200 rounded-full p-6 w-24 h-24 mx-auto mb-6">
-                        <Package className="h-12 w-12 text-slate-400 mx-auto" />
                       </div>
-                      <h3 className="text-xl font-bold text-slate-900 mb-3">No listings yet</h3>
-                      <p className="text-slate-600 text-lg">Start selling by creating your first listing!</p>
-                    </div>
-                  )}
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No listings yet</h3>
+                  <p className="text-gray-600 mb-4">Start selling by creating your first listing!</p>
+                  <button
+                    onClick={() => setShowNewListing(true)}
+                    className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2 mx-auto transition-colors"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Create First Listing</span>
+                  </button>
                 </div>
               )}
-
-              {/* Enhanced Purchases Tab */}
-              {activeTab === 'purchases' && (
-                <div className="space-y-6">
-                  {userPurchases.map((purchase) => (
-                    <div key={purchase.id} className="bg-gradient-to-r from-white to-slate-50 border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all">
-                      <div className="flex items-center space-x-6">
-                        <img
-                          src={purchase.image}
-                          alt={purchase.itemTitle}
-                          className="h-20 w-20 rounded-xl object-cover shadow-lg"
-                        />
-                        <div className="flex-1">
-                          <h3 className="font-bold text-slate-900 text-lg mb-1">{purchase.itemTitle}</h3>
-                          <p className="text-slate-600 mb-3">Sold by <span className="font-semibold">{purchase.sellerName}</span></p>
-                          <div className="flex items-center justify-between">
-                            <span className="text-2xl font-bold text-slate-900">${purchase.price}</span>
-                            <span className={`px-4 py-2 rounded-full text-sm font-bold border ${getStatusColor(purchase.status)}`}>
-                              {purchase.status}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm text-slate-600 font-medium">
-                            {new Date(purchase.purchaseDate).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Enhanced Reviews Tab */}
-              {activeTab === 'reviews' && (
-                <div className="space-y-6">
-                  {userReviews.map((review) => (
-                    <div key={review.id} className="bg-gradient-to-br from-white to-slate-50 border-2 border-slate-200 rounded-2xl p-8 hover:shadow-lg transition-all">
-                      <div className="flex items-start space-x-6">
-                        <img
-                          src={review.reviewerAvatar}
-                          alt={review.reviewerName}
-                          className="h-16 w-16 rounded-full object-cover shadow-lg"
-                        />
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-3">
-                            <div>
-                              <h4 className="font-bold text-slate-900 text-lg">{review.reviewerName}</h4>
-                              <div className="flex items-center space-x-3 mt-2">
-                                <div className="flex items-center space-x-1">
-                                  {renderStars(review.rating)}
-                                </div>
-                                <span className="text-sm text-slate-600 font-medium">
-                                  {review.type === 'seller' ? 'as seller' : 'as buyer'} • {review.itemTitle}
-                                </span>
-                              </div>
-                            </div>
-                            <span className="text-sm text-slate-500 font-medium">
-                              {new Date(review.date).toLocaleDateString()}
-                            </span>
-                          </div>
-                          <p className="text-slate-700 text-lg leading-relaxed">{review.comment}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Enhanced Sidebar */}
-        <div className="space-y-6">
-          {/* Beautiful About Card */}
-          {!isEditing && (
-            <div className="bg-gradient-to-br from-white to-slate-50 rounded-2xl shadow-xl border border-slate-200 p-6">
-              <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
-                <Sparkles className="h-5 w-5 text-purple-600" />
-                <span>About</span>
-              </h3>
-              <p className="text-slate-700 mb-6 leading-relaxed">{user.bio || 'No bio added yet.'}</p>
-              <div>
-                <h4 className="font-bold text-slate-900 mb-3">Languages</h4>
-                <div className="flex flex-wrap gap-2">
-                  {(user.languages || ['English']).map((lang) => (
-                    <span
-                      key={lang}
-                      className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 px-4 py-2 rounded-full text-sm font-semibold border border-blue-200"
-                    >
-                      {lang}
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
-          {/* Enhanced Trust & Safety */}
-          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl shadow-xl border border-emerald-200 p-6">
-            <h3 className="text-xl font-bold text-emerald-900 mb-6 flex items-center space-x-2">
-              <Shield className="h-5 w-5 text-emerald-600" />
-              <span>Trust & Safety</span>
-            </h3>
+          {/* Purchases Tab */}
+          {activeTab === 'purchases' && (
             <div className="space-y-4">
-              <div className="flex items-center space-x-3 p-3 bg-white rounded-xl shadow-sm">
-                <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full p-2">
-                  <Shield className="h-4 w-4 text-white" />
+              {userPurchases.map(purchase => (
+                <div key={purchase.id} className="border border-gray-200 rounded-lg p-4">
+                  <div className="flex items-center space-x-4">
+                    <img src={purchase.image} alt={purchase.itemTitle} className="h-16 w-16 rounded-lg object-cover" />
+                    <div className="flex-1">
+                      <h3 className="font-medium text-gray-900">{purchase.itemTitle}</h3>
+                      <p className="text-gray-600 text-sm">Sold by {purchase.sellerName}</p>
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="font-semibold text-gray-900">{formatKRW(convertToKRW(purchase.price))}</span>
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(purchase.status)}`}>
+                          {purchase.status}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-500">{new Date(purchase.purchaseDate).toLocaleDateString()}</p>
+                    </div>
+                  </div>
                 </div>
-                <span className="text-sm font-semibold text-emerald-800">Email Verified</span>
-              </div>
-              <div className="flex items-center space-x-3 p-3 bg-white rounded-xl shadow-sm">
-                <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full p-2">
-                  <Shield className="h-4 w-4 text-white" />
-                </div>
-                <span className="text-sm font-semibold text-emerald-800">Student ID Verified</span>
-              </div>
-              <div className="flex items-center space-x-3 p-3 bg-white rounded-xl shadow-sm">
-                <div className="bg-gradient-to-r from-amber-500 to-amber-600 rounded-full p-2">
-                  <Star className="h-4 w-4 text-white" />
-                </div>
-                <span className="text-sm font-semibold text-amber-800">Highly Rated Seller</span>
-              </div>
+              ))}
             </div>
-          </div>
+          )}
 
-          {/* Enhanced Recent Activity */}
-          <div className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-2xl shadow-xl border border-violet-200 p-6">
-            <h3 className="text-xl font-bold text-violet-900 mb-6 flex items-center space-x-2">
-              <Clock className="h-5 w-5 text-violet-600" />
-              <span>Recent Activity</span>
-            </h3>
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full p-3">
-                  <Star className="h-5 w-5 text-white" />
+          {/* Reviews Tab */}
+          {activeTab === 'reviews' && (
+            <div className="space-y-6">
+              {userReviews.map(review => (
+                <div key={review.id} className="border-b border-gray-200 pb-6 last:border-b-0">
+                  <div className="flex items-start space-x-4">
+                    <img src={review.reviewerAvatar} alt={review.reviewerName} className="h-12 w-12 rounded-full object-cover" />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-2">
+                        <div>
+                          <h4 className="font-medium text-gray-900">{review.reviewerName}</h4>
+                          <div className="flex items-center space-x-2 mt-1">
+                            <div className="flex items-center space-x-1">{renderStars(review.rating)}</div>
+                            <span className="text-sm text-gray-600">• {review.type === 'seller' ? 'as seller' : 'as buyer'} • {review.itemTitle}</span>
+                          </div>
+                        </div>
+                        <span className="text-sm text-gray-500">{new Date(review.date).toLocaleDateString()}</span>
+                      </div>
+                      <p className="text-gray-700">{review.comment}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Received 5-star review</p>
-                  <p className="text-xs text-slate-600 font-medium">2 hours ago</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-full p-3">
-                  <Package className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Listed new item</p>
-                  <p className="text-xs text-slate-600 font-medium">1 day ago</p>
-                </div>
-              </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

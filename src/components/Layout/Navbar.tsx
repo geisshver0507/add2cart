@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, MessageCircle, Trophy, User, Settings, LogOut, Plus } from 'lucide-react';
+import { ShoppingCart, MessageCircle, Trophy, User, Settings, LogOut, Plus, Heart } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useWishlist } from '../../contexts/WishlistContext';
 
 interface NavbarProps {
   onLoginClick: () => void;
@@ -9,6 +10,7 @@ interface NavbarProps {
 
 export default function Navbar({ onLoginClick }: NavbarProps) {
   const { user, logout } = useAuth();
+  const { wishlistItems } = useWishlist();
   const location = useLocation();
 
   const isActive = (path: string) => location.pathname === path;
@@ -56,6 +58,21 @@ export default function Navbar({ onLoginClick }: NavbarProps) {
           <div className="flex items-center space-x-4">
             {user ? (
               <>
+                {/* Wishlist */}
+                <Link
+                  to="/wishlist"
+                  className={`relative p-2 rounded-lg transition-colors ${
+                    isActive('/wishlist') ? 'bg-red-100 text-red-600' : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  <Heart className={`h-5 w-5 ${isActive('/wishlist') ? 'fill-current' : ''}`} />
+                  {wishlistItems.length > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                      {wishlistItems.length}
+                    </span>
+                  )}
+                </Link>
+
                 {/* Messages */}
                 <Link
                   to="/messages"

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, Users, Shield, Zap, ArrowRight, Star, TrendingUp } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 import Footer from '../Layout/Footer';
 
 export default function Home() {
@@ -90,25 +91,37 @@ export default function Home() {
               
               <div className="relative">
                 <div className="grid grid-cols-2 gap-4">
-                  {featuredItems.slice(0, 4).map((item, index) => (
-                    <div
-                      key={item.id}
-                      className={`bg-white rounded-xl shadow-lg overflow-hidden transform hover:scale-105 transition-transform cursor-pointer ${
-                        index === 0 ? 'col-span-2' : ''
-                      }`}
-                      onClick={() => navigate(`/marketplace/item/${item.id}`)}
-                    >
-                      <img
-                        src={item.images[0]}
-                        alt={item.title}
-                        className={`w-full object-cover ${index === 0 ? 'h-48' : 'h-32'}`}
-                      />
-                      <div className="p-4">
-                        <h3 className="font-semibold text-gray-900 truncate">{item.title}</h3>
-                        <p className="text-blue-600 font-bold">₩{item.price.toLocaleString()}</p>
+                  {featuredItems.slice(0, 4).map((item, index) => {
+                    // Use current bid price if available, otherwise use original price
+                    const displayPrice = item.currentBid ? item.currentBid.price : item.price;
+                    const displayPriceKRW = convertToKRW(displayPrice);
+                    const hasBid = !!item.currentBid;
+                    
+                    return (
+                      <div
+                        key={item.id}
+                        className={`bg-white rounded-xl shadow-lg overflow-hidden transform hover:scale-105 transition-transform cursor-pointer relative ${
+                          index === 0 ? 'col-span-2' : ''
+                        }`}
+                        onClick={() => navigate(`/marketplace/item/${item.id}`)}
+                      >
+                        {hasBid && (
+                          <div className="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-bold z-10">
+                            Highest Offer
+                          </div>
+                        )}
+                        <img
+                          src={item.images[0]}
+                          alt={item.title}
+                          className={`w-full object-cover ${index === 0 ? 'h-48' : 'h-32'}`}
+                        />
+                        <div className="p-4">
+                          <h3 className="font-semibold text-gray-900 truncate">{item.title}</h3>
+                          <p className="text-blue-600 font-bold">{formatKRW(displayPriceKRW)}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

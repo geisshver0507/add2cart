@@ -11,6 +11,15 @@ export interface User {
   university?: string;
   bio?: string;
   joinedDate?: Date;
+  location?: string;
+  languages?: string[];
+  reputation?: number;
+}
+
+export interface CurrentBid {
+  price: number;
+  bidder: string;
+  validUntil: Date;
 }
 
 export interface Item {
@@ -19,7 +28,7 @@ export interface Item {
   description: string;
   price: number;
   category: string;
-  condition: 'new' | 'like-new' | 'good' | 'fair';
+  condition: 'new' | 'used' | 'refurbished';
   images: string[];
   sellerId: string;
   sellerName: string;
@@ -27,10 +36,12 @@ export interface Item {
   status: 'pending' | 'approved' | 'rejected';
   views: number;
   messages: number;
+  likes?: number;
   reviewedBy?: string;
   reviewedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
+  currentBid?: CurrentBid | null;
 }
 
 export interface Message {
