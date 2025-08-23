@@ -19,7 +19,6 @@ export function formatCompactKRW(amount: number): string {
 }
 
 export function convertToKRW(amount: number): number {
-  // For demo purposes, assuming the amount is already in KRW
-  // In a real app, this would convert from another currency to KRW
+  // All prices are already stored in KRW, no conversion needed
   return amount;
 }

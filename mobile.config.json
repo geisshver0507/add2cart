@@ -11,11 +11,11 @@
     "isPublic": true,
     "sftp": {
       "enabled": false,
-      "host": null,
+      "host": "",
       "port": 22,
-      "username": null,
-      "password": null,
-      "remotePath": null,
+      "username": "",
+      "password": "",
+      "remotePath": "",
       "isPublic": true
     }
   },

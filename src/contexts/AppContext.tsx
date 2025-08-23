@@ -409,14 +409,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ));
   };
 
-  const updateItemPrice = (id: string, newPrice: number, bidder?: string, validUntil?: Date) => {
+  const updateItemPrice = (id: string, newPriceKRW: number, bidder?: string, validUntil?: Date) => {
     setItems(prev => prev.map(item => 
       item.id === id 
         ? { 
             ...item, 
-            price: newPrice,
+            price: newPriceKRW, // Store directly in KRW - no conversion!
             currentBid: bidder && validUntil ? {
-              price: newPrice,
+              price: newPriceKRW, // Store bid price in KRW too
               bidder,
               validUntil
             } : item.currentBid,

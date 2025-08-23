@@ -55,20 +55,20 @@ export default function ItemCard({ item, viewMode }: ItemCardProps) {
     return (
       <div 
         onClick={handleClick}
-        className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer"
+        className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all cursor-pointer hover:border-blue-300"
       >
         <div className="flex space-x-6">
           <div className="flex-shrink-0">
             <img
               src={item.images[0]}
               alt={item.title}
-              className="h-24 w-24 object-cover rounded-lg"
+              className="h-24 w-24 object-cover rounded-lg hover:scale-105 transition-transform duration-200"
             />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-gray-900 truncate">{item.title}</h3>
+                <h3 className="text-lg font-semibold text-gray-900 truncate hover:text-blue-600 transition-colors">{item.title}</h3>
                 <p className="text-gray-600 mt-1 line-clamp-2">{item.description}</p>
                 
                 {/* Seller Info - Clickable */}
@@ -126,22 +126,22 @@ export default function ItemCard({ item, viewMode }: ItemCardProps) {
   return (
     <div 
       onClick={handleClick}
-      className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow cursor-pointer group"
+      className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all cursor-pointer group hover:border-blue-300 hover:-translate-y-1"
     >
       <div className="relative">
         <img
           src={item.images[0]}
           alt={item.title}
-          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-200"
+          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
         />
         {hasBid && (
-          <div className="absolute top-3 left-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+          <div className="absolute top-3 left-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
             Highest Offer
           </div>
         )}
         <button 
           onClick={handleWishlistToggle}
-          className={`absolute top-3 right-3 p-2 bg-white rounded-full shadow-sm transition-colors ${
+          className={`absolute top-3 right-3 p-2 bg-white rounded-full shadow-lg transition-all hover:scale-110 ${
             isWishlisted 
               ? 'text-red-500 hover:bg-red-50' 
               : 'text-gray-600 hover:text-red-500 hover:bg-gray-50'
@@ -153,7 +153,7 @@ export default function ItemCard({ item, viewMode }: ItemCardProps) {
       
       <div className="p-4">
         <div className="flex items-start justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900 truncate flex-1">{item.title}</h3>
+          <h3 className="text-lg font-semibold text-gray-900 truncate flex-1 group-hover:text-blue-600 transition-colors">{item.title}</h3>
           <div className="text-xl font-bold text-gray-900 ml-2">{formatKRW(displayPriceKRW)}</div>
         </div>
         

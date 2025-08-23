@@ -189,11 +189,8 @@ export default function ItemDetail() {
       const validUntil = new Date();
       validUntil.setDate(validUntil.getDate() + parseInt(bidDays));
 
-      // Convert KRW back to USD for storage (reverse conversion)
-      const bidAmountUSD = bidAmountKRW / 1300;
-
-      // Update the item price globally across the entire app
-      updateItemPrice(item.id, bidAmountUSD, user.name, validUntil);
+      // Store the bid amount directly in KRW - no conversion needed!
+      updateItemPrice(item.id, bidAmountKRW, user.name, validUntil);
 
       // Send message to seller
       const message = `I've placed a bid of ${formatKRW(bidAmountKRW)} for your ${item.title}. This bid is valid until ${validUntil.toLocaleDateString()}.`;

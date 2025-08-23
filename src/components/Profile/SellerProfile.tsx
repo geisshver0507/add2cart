@@ -5,11 +5,12 @@ import { useApp } from '../../contexts/AppContext';
 import { useAuth } from '../../contexts/AuthContext';
 import ItemCard from '../Marketplace/ItemCard';
 
-// Demo seller data - in a real app, this would come from an API
+// Demo seller data - using actual seller IDs from items
 const getSellerData = (sellerId: string) => {
   const sellers = {
-    'seller1': {
-      id: 'seller1',
+    // Using actual seller IDs from the demo data
+    'user1': {
+      id: 'user1',
       name: 'John Smith',
       avatar: 'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg',
       bio: 'Computer Science major passionate about technology. I sell quality electronics and textbooks at fair prices.',
@@ -24,8 +25,8 @@ const getSellerData = (sellerId: string) => {
       bits: 2450,
       university: 'Seoul National University'
     },
-    'seller2': {
-      id: 'seller2',
+    'user2': {
+      id: 'user2',
       name: 'Sarah Johnson',
       avatar: 'https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg',
       bio: 'Business major with a passion for books and study materials. All items are well-maintained and fairly priced.',
@@ -40,8 +41,8 @@ const getSellerData = (sellerId: string) => {
       bits: 1890,
       university: 'Yonsei University'
     },
-    'seller3': {
-      id: 'seller3',
+    'user3': {
+      id: 'user3',
       name: 'Mike Chen',
       avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg',
       bio: 'Engineering student specializing in gaming and tech equipment. Quality guaranteed on all items.',
@@ -56,8 +57,8 @@ const getSellerData = (sellerId: string) => {
       bits: 1340,
       university: 'Korea University'
     },
-    'seller4': {
-      id: 'seller4',
+    'user4': {
+      id: 'user4',
       name: 'Emma Davis',
       avatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg',
       bio: 'Art major with an eye for quality furniture and home decor. Everything is carefully selected and maintained.',
@@ -71,6 +72,70 @@ const getSellerData = (sellerId: string) => {
       languages: ['English', 'French'],
       bits: 980,
       university: 'Hanyang University'
+    },
+    'user5': {
+      id: 'user5',
+      name: 'Alex Rivera',
+      avatar: 'https://images.pexels.com/photos/1040880/pexels-photo-1040880.jpeg',
+      bio: 'Music major with a collection of instruments and audio equipment. Everything is professionally maintained.',
+      location: 'Music Building',
+      joinedDate: '2023-08-10',
+      rating: 4.9,
+      totalReviews: 52,
+      totalSales: 41,
+      responseTime: 'Usually responds within 1 hour',
+      verified: true,
+      languages: ['English', 'Spanish'],
+      bits: 3120,
+      university: 'Sogang University'
+    },
+    'user6': {
+      id: 'user6',
+      name: 'Lisa Wong',
+      avatar: 'https://images.pexels.com/photos/1181424/pexels-photo-1181424.jpeg',
+      bio: 'Fashion design student with an eye for style. All clothing items are carefully curated and in excellent condition.',
+      location: 'Design Building',
+      joinedDate: '2023-11-20',
+      rating: 4.7,
+      totalReviews: 29,
+      totalSales: 24,
+      responseTime: 'Usually responds within 2 hours',
+      verified: true,
+      languages: ['English', 'Cantonese'],
+      bits: 1650,
+      university: 'Sungkyunkwan University'
+    },
+    'user7': {
+      id: 'user7',
+      name: 'David Kim',
+      avatar: 'https://images.pexels.com/photos/1043473/pexels-photo-1043473.jpeg',
+      bio: 'Sports science major and fitness enthusiast. All sports equipment is well-maintained and ready for action.',
+      location: 'Sports Complex',
+      joinedDate: '2023-09-30',
+      rating: 4.8,
+      totalReviews: 38,
+      totalSales: 31,
+      responseTime: 'Usually responds within 3 hours',
+      verified: true,
+      languages: ['English', 'Korean'],
+      bits: 2180,
+      university: 'Ewha Womans University'
+    },
+    'user8': {
+      id: 'user8',
+      name: 'Maria Garcia',
+      avatar: 'https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg',
+      bio: 'Interior design student with a passion for home decor. All furniture pieces are selected for quality and style.',
+      location: 'Design Studio',
+      joinedDate: '2023-10-15',
+      rating: 4.6,
+      totalReviews: 25,
+      totalSales: 20,
+      responseTime: 'Usually responds within 4 hours',
+      verified: true,
+      languages: ['English', 'Spanish'],
+      bits: 1420,
+      university: 'Hongik University'
     }
   };
   
@@ -130,6 +195,7 @@ export default function SellerProfile() {
           <User className="h-16 w-16 text-gray-400 mx-auto mb-4" />
           <h2 className="text-2xl font-semibold text-gray-900 mb-2">Seller Not Found</h2>
           <p className="text-gray-600">The seller profile you're looking for doesn't exist.</p>
+          <p className="text-sm text-gray-500 mt-2">Seller ID: {sellerId}</p>
         </div>
       </div>
     );
