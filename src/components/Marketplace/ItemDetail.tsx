@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, ShoppingCart, Globe, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, ShoppingCart, Globe, ChevronLeft, ChevronRight, X, DollarSign, Clock } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatKRW, convertToKRW } from '../../utils/currency';
@@ -65,18 +65,25 @@ const universities = [
 export default function ItemDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { items } = useApp();
+  const { items, addMessage, updateItem } = useApp();
   const { user } = useAuth();
   
   const [selectedImage, setSelectedImage] = useState(0);
   const [showMessageModal, setShowMessageModal] = useState(false);
-  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+  const [showOfferModal, setShowOfferModal] = useState(false);
+  const [showBidModal, setShowBidModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [customMessage, setCustomMessage] = useState('');
   const [isLiked, setIsLiked] = useState(false);
+  const [offerPrice, setOfferPrice] = useState('');
+  const [bidPrice, setBidPrice] = useState('');
+  const [bidDays, setBidDays] = useState('7');
 
   const item = items.find(item => item.id === id);
+
+  // Mock highest bid data (in real app, this would come from database)
+  const [highestBid, setHighestBid] = useState<{price: number, bidder: string, validUntil: Date} | null>(null);
 
   if (!item) {
     return (
@@ -95,6 +102,20 @@ export default function ItemDetail() {
   }
 
   const university = universities.find(u => u.value === item.university);
+  const displayPrice = highestBid ? highestBid.price : item.price;
+  const displayPriceKRW = convertToKRW(displayPrice);
+  const priceLabel = highestBid ? "(Highest Offer)" : "";
+
+  // Helper function to format number input for KRW display
+  const formatNumberInput = (value: string) => {
+    const number = value.replace(/[^\d]/g, '');
+    return number ? parseInt(number).toLocaleString('ko-KR') : '';
+  };
+
+  // Helper function to parse KRW formatted input back to number
+  const parseKRWInput = (value: string) => {
+    return parseInt(value.replace(/[^\d]/g, '')) || 0;
+  };
 
   const handleTemplateSelect = (templateKey: string) => {
     const template = translations[selectedLanguage as keyof typeof translations][templateKey as keyof typeof translations.en];
@@ -107,17 +128,99 @@ export default function ItemDetail() {
   };
 
   const handleSendMessage = () => {
-    console.log('Sending message:', customMessage, 'in language:', selectedLanguage);
-    setShowMessageModal(false);
-    setCustomMessage('');
-    setSelectedTemplate('');
-    // Here you would integrate with your messaging system
+    if (customMessage.trim() && user && item) {
+      addMessage({
+        itemId: item.id,
+        senderId: user.id,
+        senderName: user.name,
+        receiverId: item.sellerId,
+        content: customMessage
+      });
+
+      alert('Message sent successfully! You can view the conversation in your Messages page.');
+      
+      setShowMessageModal(false);
+      setCustomMessage('');
+      setSelectedTemplate('');
+      setSelectedLanguage('en');
+    }
   };
 
-  const handlePurchase = () => {
-    console.log('Processing purchase for item:', item.id);
-    setShowPurchaseModal(false);
-    // Here you would integrate with your payment system
+  const handleOfferPrice = () => {
+    if (offerPrice && user && item) {
+      const offerAmountKRW = parseKRWInput(offerPrice);
+      const currentPriceKRW = displayPriceKRW;
+      
+      if (offerAmountKRW >= currentPriceKRW) {
+        alert('Offer price must be lower than the current price');
+        return;
+      }
+
+      const message = `Hi! I'd like to offer ${formatKRW(offerAmountKRW)} for your ${item.title}. Would you consider this price?`;
+      
+      addMessage({
+        itemId: item.id,
+        senderId: user.id,
+        senderName: user.name,
+        receiverId: item.sellerId,
+        content: message
+      });
+
+      alert('Your offer has been sent to the seller!');
+      setShowOfferModal(false);
+      setOfferPrice('');
+    }
+  };
+
+  const handleBid = () => {
+    if (bidPrice && user && item) {
+      const bidAmountKRW = parseKRWInput(bidPrice);
+      const currentPriceKRW = displayPriceKRW;
+      
+      if (bidAmountKRW <= currentPriceKRW) {
+        alert('Bid must be higher than the current price');
+        return;
+      }
+
+      const validUntil = new Date();
+      validUntil.setDate(validUntil.getDate() + parseInt(bidDays));
+
+      // Convert KRW back to USD for storage (reverse conversion)
+      const bidAmountUSD = bidAmountKRW / 1300;
+
+      // Update highest bid
+      setHighestBid({
+        price: bidAmountUSD,
+        bidder: user.name,
+        validUntil: validUntil
+      });
+
+      // Send message to seller
+      const message = `I've placed a bid of ${formatKRW(bidAmountKRW)} for your ${item.title}. This bid is valid until ${validUntil.toLocaleDateString()}.`;
+      
+      addMessage({
+        itemId: item.id,
+        senderId: user.id,
+        senderName: user.name,
+        receiverId: item.sellerId,
+        content: message
+      });
+
+      alert('Your bid has been placed successfully!');
+      setShowBidModal(false);
+      setBidPrice('');
+      setBidDays('7');
+    }
+  };
+
+  const handleOfferPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatNumberInput(e.target.value);
+    setOfferPrice(formatted);
+  };
+
+  const handleBidPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatNumberInput(e.target.value);
+    setBidPrice(formatted);
   };
 
   const nextImage = () => {
@@ -214,27 +317,39 @@ export default function ItemDetail() {
                   {item.category}
                 </span>
               </div>
-              <div className="text-5xl font-bold text-gray-900 mb-8">
-                {formatKRW(convertToKRW(item.price))}
+              <div className="text-5xl font-bold text-gray-900 mb-2">
+                {formatKRW(displayPriceKRW)}
               </div>
+              {priceLabel && (
+                <div className="text-lg text-green-600 font-semibold mb-6">
+                  {priceLabel}
+                </div>
+              )}
             </div>
 
             {/* Action Buttons */}
             {user && user.id !== item.sellerId && (
               <div className="flex space-x-4 mb-8">
                 <button
-                  onClick={() => setShowPurchaseModal(true)}
-                  className="flex-1 bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-3 shadow-md"
+                  onClick={() => setShowOfferModal(true)}
+                  className="flex-1 bg-orange-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-orange-700 transition-colors flex items-center justify-center space-x-3 shadow-md"
                 >
-                  <ShoppingCart className="h-6 w-6" />
-                  <span>Buy Now</span>
+                  <DollarSign className="h-6 w-6" />
+                  <span>Offer Price</span>
+                </button>
+                <button
+                  onClick={() => setShowBidModal(true)}
+                  className="flex-1 bg-green-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-green-700 transition-colors flex items-center justify-center space-x-3 shadow-md"
+                >
+                  <Clock className="h-6 w-6" />
+                  <span>Bid</span>
                 </button>
                 <button
                   onClick={() => setShowMessageModal(true)}
-                  className="flex-1 border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center space-x-3"
+                  className="border-2 border-gray-300 text-gray-700 px-6 py-4 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center space-x-2"
                 >
                   <MessageCircle className="h-6 w-6" />
-                  <span>Chat with Seller</span>
+                  <span>Chat</span>
                 </button>
               </div>
             )}
@@ -295,43 +410,107 @@ export default function ItemDetail() {
         </div>
       </div>
 
-      {/* Purchase Modal */}
-      {showPurchaseModal && (
+      {/* Offer Price Modal */}
+      {showOfferModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
             <div className="p-8">
-              <h3 className="text-2xl font-semibold text-gray-900 mb-6">Confirm Purchase</h3>
-              <div className="mb-8">
-                <div className="flex items-center space-x-4 mb-6">
-                  <img
-                    src={item.images[0]}
-                    alt={item.title}
-                    className="w-20 h-20 object-cover rounded-xl"
+              <h3 className="text-2xl font-semibold text-gray-900 mb-6">Make an Offer</h3>
+              <div className="mb-6">
+                <p className="text-gray-600 mb-4">
+                  Current price: <span className="font-semibold">{formatKRW(displayPriceKRW)}</span>
+                </p>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Your Offer (must be lower than current price)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">₩</span>
+                  <input
+                    type="text"
+                    value={offerPrice}
+                    onChange={handleOfferPriceChange}
+                    placeholder="0"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent text-lg text-right"
                   />
-                  <div>
-                    <h4 className="font-semibold text-gray-900 text-lg">{item.title}</h4>
-                    <p className="text-gray-600">Seller: {item.sellerName}</p>
-                  </div>
                 </div>
-                <div className="border-t pt-6">
-                  <div className="flex justify-between items-center text-2xl font-bold">
-                    <span>Total:</span>
-                    <span>{formatKRW(convertToKRW(item.price))}</span>
-                  </div>
-                </div>
+                <p className="text-sm text-gray-500 mt-2">
+                  Your offer will be sent to the seller via chat
+                </p>
               </div>
               <div className="flex space-x-4">
                 <button
-                  onClick={() => setShowPurchaseModal(false)}
+                  onClick={() => setShowOfferModal(false)}
                   className="flex-1 border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 font-medium"
                 >
                   Cancel
                 </button>
                 <button
-                  onClick={handlePurchase}
-                  className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 font-medium"
+                  onClick={handleOfferPrice}
+                  disabled={!offerPrice || parseKRWInput(offerPrice) >= displayPriceKRW}
+                  className="flex-1 bg-orange-600 text-white px-6 py-3 rounded-xl hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                 >
-                  Confirm Purchase
+                  Send Offer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bid Modal */}
+      {showBidModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
+            <div className="p-8">
+              <h3 className="text-2xl font-semibold text-gray-900 mb-6">Place a Bid</h3>
+              <div className="mb-6">
+                <p className="text-gray-600 mb-4">
+                  Current price: <span className="font-semibold">{formatKRW(displayPriceKRW)}</span>
+                </p>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Your Bid (must be higher than current price)
+                </label>
+                <div className="relative mb-4">
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">₩</span>
+                  <input
+                    type="text"
+                    value={bidPrice}
+                    onChange={handleBidPriceChange}
+                    placeholder="0"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent text-lg text-right"
+                  />
+                </div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Bid Valid For
+                </label>
+                <select
+                  value={bidDays}
+                  onChange={(e) => setBidDays(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                >
+                  <option value="1">1 day</option>
+                  <option value="3">3 days</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                  <option value="30">30 days</option>
+                </select>
+                <p className="text-sm text-gray-500 mt-2">
+                  If your bid is the highest, it will become the new displayed price
+                </p>
+              </div>
+              <div className="flex space-x-4">
+                <button
+                  onClick={() => setShowBidModal(false)}
+                  className="flex-1 border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleBid}
+                  disabled={!bidPrice || parseKRWInput(bidPrice) <= displayPriceKRW}
+                  className="flex-1 bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                >
+                  Place Bid
                 </button>
               </div>
             </div>
