@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Camera, Edit, Save, X, MapPin, Calendar, Star, Shield, Package,
   ShoppingBag, MessageSquare, Eye, Heart, TrendingUp, Award,
-  Clock, Sparkles, Zap, Plus, MoreHorizontal
+  Clock, Sparkles, Zap, Plus, MoreHorizontal, BarChart3
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
@@ -12,6 +13,7 @@ import NewListingForm from './NewListingForm';
 export default function UserProfile() {
   const { user, updateUser } = useAuth();
   const { items } = useApp();
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [showNewListing, setShowNewListing] = useState(false);
   const [activeTab, setActiveTab] = useState('listings');
@@ -24,8 +26,54 @@ export default function UserProfile() {
 
   if (!user) return null;
 
-  // User data
-  const userListings = items.filter(item => item.sellerId === user?.id);
+  // Demo listings for the current user
+  const demoUserListings = [
+    {
+      id: 'demo-1',
+      title: 'MacBook Pro 13" M2 (2022)',
+      description: 'Excellent condition MacBook Pro with M2 chip. Perfect for students and professionals. Includes original charger and box. Battery health at 95%. No scratches or dents.',
+      price: 1200,
+      category: 'Electronics',
+      condition: 'used' as const,
+      images: ['https://images.pexels.com/photos/205421/pexels-photo-205421.jpeg'],
+      sellerId: user.id,
+      sellerName: user.name,
+      university: 'snu',
+      status: 'approved' as const,
+      views: 234,
+      messages: 12,
+      likes: 18,
+      createdAt: new Date('2024-01-15'),
+      updatedAt: new Date('2024-01-15'),
+      currentBid: {
+        price: 1150,
+        bidder: 'Sarah Kim',
+        validUntil: new Date('2024-02-01')
+      }
+    },
+    {
+      id: 'demo-2',
+      title: 'Organic Chemistry Textbook Bundle',
+      description: 'Complete set of organic chemistry textbooks including Clayden 2nd edition, practice problems book, and molecular model kit. All in excellent condition with minimal highlighting.',
+      price: 85,
+      category: 'Books',
+      condition: 'used' as const,
+      images: ['https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg'],
+      sellerId: user.id,
+      sellerName: user.name,
+      university: 'snu',
+      status: 'approved' as const,
+      views: 89,
+      messages: 5,
+      likes: 7,
+      createdAt: new Date('2024-01-20'),
+      updatedAt: new Date('2024-01-20'),
+      currentBid: null
+    }
+  ];
+
+  // Combine real listings with demo listings
+  const userListings = [...items.filter(item => item.sellerId === user?.id), ...demoUserListings];
 
   const userPurchases = [
     {
@@ -101,6 +149,10 @@ export default function UserProfile() {
   const handleNewListingSuccess = () => {
     setShowNewListing(false);
     setActiveTab('listings'); // Switch to listings tab to show the new item
+  };
+
+  const handleListingClick = (listingId: string) => {
+    navigate(`/analytics/${listingId}`);
   };
 
   const renderStars = (rating: number) => (
@@ -338,12 +390,21 @@ export default function UserProfile() {
                     const displayPrice = item.currentBid?.price || item.price;
                     const hasBid = !!item.currentBid;
                     return (
-                      <div key={item.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                        {hasBid && <div className="mb-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full inline-block">Highest Offer</div>}
+                      <div 
+                        key={item.id} 
+                        className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer group"
+                        onClick={() => handleListingClick(item.id)}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          {hasBid && <div className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Highest Offer</div>}
+                          <button className="opacity-0 group-hover:opacity-100 transition-opacity bg-blue-100 text-blue-600 p-1.5 rounded-lg hover:bg-blue-200">
+                            <BarChart3 className="h-4 w-4" />
+                          </button>
+                        </div>
                         <div className="flex space-x-3">
                           <img src={item.images[0]} alt={item.title} className="h-16 w-16 rounded-lg object-cover" />
                           <div className="flex-1">
-                            <h3 className="font-medium text-gray-900 mb-1">{item.title}</h3>
+                            <h3 className="font-medium text-gray-900 mb-1 group-hover:text-blue-600 transition-colors">{item.title}</h3>
                             <p className="text-lg font-semibold text-gray-900 mb-2">{formatKRW(convertToKRW(displayPrice))}</p>
                             {hasBid && <p className="text-sm text-green-600 mb-2">Bid by {item.currentBid?.bidder}</p>}
                             <div className="flex items-center space-x-3 text-sm text-gray-500">
@@ -354,6 +415,10 @@ export default function UserProfile() {
                               <div className="flex items-center space-x-1">
                                 <Heart className="h-4 w-4" />
                                 <span>{item.likes}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <MessageSquare className="h-4 w-4" />
+                                <span>{item.messages}</span>
                               </div>
                             </div>
                           </div>

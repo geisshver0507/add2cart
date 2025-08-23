@@ -15,6 +15,7 @@ import ProtectedProfile from './components/Profile/ProtectedProfile';
 import UserProfileView from './components/Profile/UserProfileView';
 import SellerProfile from './components/Profile/SellerProfile';
 import WishlistPage from './components/Wishlist/WishlistPage';
+import ListingAnalytics from './components/Analytics/ListingAnalytics';
 import LoginForm from './components/Auth/LoginForm';
 
 function AppContent() {
@@ -47,6 +48,12 @@ function AppContent() {
             <Route path="/user/:userId" element={<UserProfileView />} />
             <Route path="/seller/:sellerId" element={<SellerProfile />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route 
+              path="/analytics/:listingId" 
+              element={
+                user ? <ListingAnalytics /> : <Navigate to="/" />
+              } 
+            />
             <Route 
               path="/wishlist" 
               element={
