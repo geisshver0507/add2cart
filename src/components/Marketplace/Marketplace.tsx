@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Grid, List, Filter, Search, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 import ItemCard from './ItemCard';
 import ItemDetail from './ItemDetail';
 
@@ -22,8 +23,9 @@ export default function Marketplace() {
     const matchesCondition = selectedCondition === 'all' || item.condition === selectedCondition;
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesPrice = (!priceRange.min || item.price >= parseFloat(priceRange.min)) &&
-                        (!priceRange.max || item.price <= parseFloat(priceRange.max));
+    const itemPriceKRW = convertToKRW(item.price);
+    const matchesPrice = (!priceRange.min || itemPriceKRW >= parseFloat(priceRange.min)) &&
+                        (!priceRange.max || itemPriceKRW <= parseFloat(priceRange.max));
     
     return matchesCategory && matchesCondition && matchesSearch && matchesPrice;
   });
@@ -110,20 +112,20 @@ export default function Marketplace() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Min Price</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Min Price (₩)</label>
               <input
                 type="number"
-                placeholder="$0"
+                placeholder="₩0"
                 value={priceRange.min}
                 onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Max Price</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Max Price (₩)</label>
               <input
                 type="number"
-                placeholder="$1000"
+                placeholder="₩1,000,000"
                 value={priceRange.max}
                 onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"

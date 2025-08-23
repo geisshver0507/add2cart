@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Filter, Grid, List, Star, Heart, Eye } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 
 export default function MarketplaceView() {
   const { items } = useApp();
@@ -129,10 +130,10 @@ export default function MarketplaceView() {
               </div>
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xl font-bold text-gray-900">${item.price}</span>
+                  <span className="text-xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</span>
                   {item.highestBid && (
                     <span className="text-sm text-green-600 font-medium">
-                      Highest: ${item.highestBid}
+                      Highest: {formatKRW(convertToKRW(item.highestBid))}
                     </span>
                   )}
                 </div>
@@ -181,10 +182,10 @@ export default function MarketplaceView() {
                     {item.title}
                   </h3>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-gray-900">${item.price}</div>
+                    <div className="text-2xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</div>
                     {item.highestBid && (
                       <div className="text-sm text-green-600 font-medium">
-                        Highest: ${item.highestBid}
+                        Highest: {formatKRW(convertToKRW(item.highestBid))}
                       </div>
                     )}
                   </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart, MapPin, Clock, Star, TrendingUp } from 'lucide-react';
 import { Item } from '../../types';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 
 interface ItemCardProps {
   item: Item;
@@ -45,10 +46,10 @@ export default function ItemCard({ item, viewMode, onItemClick }: ItemCardProps)
                 </div>
               </div>
               <div className="text-right ml-4">
-                <div className="text-2xl font-bold text-gray-900">${item.price}</div>
+                <div className="text-2xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</div>
                 {item.highestBid && (
                   <div className="text-sm text-green-600 font-medium">
-                    Highest offer: ${item.highestBid}
+                    Highest offer: {formatKRW(convertToKRW(item.highestBid))}
                   </div>
                 )}
                 <div className="flex items-center space-x-2 mt-2">
@@ -93,12 +94,12 @@ export default function ItemCard({ item, viewMode, onItemClick }: ItemCardProps)
       <div className="p-4">
         <div className="flex items-start justify-between mb-2">
           <h3 className="text-lg font-semibold text-gray-900 truncate flex-1">{item.title}</h3>
-          <div className="text-xl font-bold text-gray-900 ml-2">${item.price}</div>
+          <div className="text-xl font-bold text-gray-900 ml-2">{formatKRW(convertToKRW(item.price))}</div>
         </div>
         
         {item.highestBid && (
           <div className="text-sm text-green-600 font-medium mb-2">
-            Highest offer: ${item.highestBid}
+            Highest offer: {formatKRW(convertToKRW(item.highestBid))}
           </div>
         )}
         

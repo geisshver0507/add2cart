@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Users, Shield, Zap, ArrowRight, Star, TrendingUp } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 import TestimonialsSection from './TestimonialsSection';
 import UserManual from './UserManual';
 import Footer from '../Layout/Footer';
@@ -55,7 +56,7 @@ export default function Homepage() {
               <div className="text-gray-600">Average Rating</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-600 mb-2">$2M+</div>
+              <div className="text-3xl font-bold text-yellow-600 mb-2">{formatKRW(convertToKRW(2000000))}</div>
               <div className="text-gray-600">Total Transactions</div>
             </div>
           </div>
@@ -148,7 +149,7 @@ export default function Homepage() {
                 </div>
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-2xl font-bold text-gray-900">${item.price}</span>
+                    <span className="text-2xl font-bold text-gray-900">{formatKRW(convertToKRW(item.price))}</span>
                     <div className="flex items-center space-x-1">
                       <Star className="h-4 w-4 text-yellow-400 fill-current" />
                       <span className="text-sm text-gray-600">4.8</span>

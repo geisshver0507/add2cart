@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trophy, Star, TrendingUp, Award, Crown, Medal } from 'lucide-react';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 
 interface LeaderboardUser {
   id: string;
@@ -116,7 +117,7 @@ export default function Leaderboard() {
           <div className="text-gray-600">Successful Trades</div>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center">
-          <div className="text-2xl font-bold text-purple-600 mb-2">$2M+</div>
+          <div className="text-2xl font-bold text-purple-600 mb-2">{formatKRW(convertToKRW(2000000))}</div>
           <div className="text-gray-600">Total Volume</div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Heart, Share2, MapPin, Calendar, Eye, Star, MessageCircle, DollarSign, Globe } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 
 const languages = [
   { code: 'en', name: 'English', flag: '🇺🇸' },
@@ -77,9 +78,10 @@ export default function ItemDetail() {
 
   const handleTemplateSelect = (templateKey: string) => {
     const template = translations[selectedLanguage as keyof typeof translations][templateKey as keyof typeof translations.en];
+    const negotiationPrice = formatKRW(convertToKRW(Math.floor(item.price * 0.9)));
     const message = template
       .replace('{item}', item.title)
-      .replace('{price}', `$${Math.floor(item.price * 0.9)}`);
+      .replace('{price}', negotiationPrice);
     setCustomMessage(message);
     setSelectedTemplate(templateKey);
   };
@@ -151,7 +153,7 @@ export default function ItemDetail() {
 
           {/* Price */}
           <div className="bg-gray-50 rounded-lg p-6 mb-6">
-            <div className="text-3xl font-bold text-gray-900 mb-2">${item.price}</div>
+            <div className="text-3xl font-bold text-gray-900 mb-2">{formatKRW(convertToKRW(item.price))}</div>
             <div className="text-sm text-gray-600">Listed Price</div>
 
             {user && user.id !== item.sellerId && (
@@ -307,7 +309,7 @@ export default function ItemDetail() {
                       <div className="text-sm text-gray-600">
                         {translations[selectedLanguage as keyof typeof translations][templateKey as keyof typeof translations.en]
                           .replace('{item}', item.title)
-                          .replace('{price}', `$${Math.floor(item.price * 0.9)}`)}
+                          .replace('{price}', formatKRW(convertToKRW(Math.floor(item.price * 0.9))))}
                       </div>
                     </button>
                   ))}

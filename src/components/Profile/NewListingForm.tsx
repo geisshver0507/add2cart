@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Upload, X, Plus } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
+import { formatKRW, convertToKRW } from '../../utils/currency';
 
 interface NewListingFormProps {
   onSuccess: () => void;
@@ -194,6 +195,11 @@ export default function NewListingForm({ onSuccess }: NewListingFormProps) {
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="0"
           />
+          {formData.price && (
+            <p className="text-sm text-gray-500 mt-1">
+              Display price: {formatKRW(parseInt(formData.price) || 0)}
+            </p>
+          )}
         </div>
 
         <div>
