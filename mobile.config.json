@@ -7,11 +7,18 @@
   "deployment": {
     "type": "static",
     "buildCommand": "npm run build",
-    "outputDirectory": "dist"
+    "outputDirectory": "dist",
+    "isPublic": true
   },
   "build": {
     "target": "mobile",
     "optimization": true,
-    "minify": true
+    "minify": true,
+    "isPublic": true
+  },
+  "project": {
+    "isPublic": true,
+    "type": "marketplace",
+    "framework": "react"
   }
 }

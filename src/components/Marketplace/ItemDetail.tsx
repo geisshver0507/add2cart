@@ -116,6 +116,11 @@ export default function ItemDetail() {
     return parseInt(value.replace(/[^\d]/g, '')) || 0;
   };
 
+  const handleSellerClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate(`/seller/${item.sellerId}`);
+  };
+
   const handleTemplateSelect = (templateKey: string) => {
     const template = translations[selectedLanguage as keyof typeof translations][templateKey as keyof typeof translations.en];
     const negotiationPrice = formatKRW(convertToKRW(Math.floor(item.price * 0.9)));
@@ -396,10 +401,16 @@ export default function ItemDetail() {
                 <img
                   src={`https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face`}
                   alt={item.sellerName}
-                  className="h-16 w-16 rounded-full object-cover"
+                  className="h-16 w-16 rounded-full object-cover cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
+                  onClick={handleSellerClick}
                 />
                 <div className="flex-1">
-                  <div className="font-semibold text-gray-900 text-lg">{item.sellerName}</div>
+                  <div 
+                    onClick={handleSellerClick}
+                    className="font-semibold text-gray-900 text-lg cursor-pointer hover:text-blue-600 transition-colors w-fit"
+                  >
+                    {item.sellerName}
+                  </div>
                   <div className="flex items-center space-x-2 text-gray-600">
                     <Star className="h-5 w-5 text-yellow-400 fill-current" />
                     <span className="font-medium">4.8 rating • {university?.short}</span>

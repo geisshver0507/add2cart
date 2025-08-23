@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, MapPin, Clock, Star, TrendingUp } from 'lucide-react';
+import { Heart, MapPin, Clock, Star, TrendingUp, User } from 'lucide-react';
 import { Item } from '../../types';
 import { formatKRW, convertToKRW } from '../../utils/currency';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -27,6 +27,11 @@ export default function ItemCard({ item, viewMode }: ItemCardProps) {
 
   const handleClick = () => {
     navigate(`/item/${item.id}`);
+  };
+
+  const handleSellerClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate(`/seller/${item.sellerId}`);
   };
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
@@ -65,6 +70,18 @@ export default function ItemCard({ item, viewMode }: ItemCardProps) {
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-gray-900 truncate">{item.title}</h3>
                 <p className="text-gray-600 mt-1 line-clamp-2">{item.description}</p>
+                
+                {/* Seller Info - Clickable */}
+                <div 
+                  onClick={handleSellerClick}
+                  className="flex items-center space-x-2 mt-2 text-sm text-blue-600 hover:text-blue-800 cursor-pointer w-fit"
+                >
+                  <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
+                    <User className="h-3 w-3 text-blue-600" />
+                  </div>
+                  <span className="font-medium hover:underline">{item.sellerName}</span>
+                </div>
+
                 <div className="flex items-center space-x-4 mt-3 text-sm text-gray-500">
                   <span className="capitalize bg-gray-100 px-2 py-1 rounded">{item.condition}</span>
                   <div className="flex items-center space-x-1">
@@ -141,6 +158,17 @@ export default function ItemCard({ item, viewMode }: ItemCardProps) {
         </div>
         
         <p className="text-gray-600 text-sm mb-3 line-clamp-2">{item.description}</p>
+        
+        {/* Seller Info - Clickable */}
+        <div 
+          onClick={handleSellerClick}
+          className="flex items-center space-x-2 mb-3 text-sm text-blue-600 hover:text-blue-800 cursor-pointer w-fit"
+        >
+          <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
+            <User className="h-3 w-3 text-blue-600" />
+          </div>
+          <span className="font-medium hover:underline">{item.sellerName}</span>
+        </div>
         
         <div className="flex items-center justify-between text-sm text-gray-500">
           <span className="capitalize bg-gray-100 px-2 py-1 rounded">{item.condition}</span>

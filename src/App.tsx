@@ -13,6 +13,7 @@ import Messages from './components/Messages/Messages';
 import BitsProfile from './components/Profile/BitsProfile';
 import ProtectedProfile from './components/Profile/ProtectedProfile';
 import UserProfileView from './components/Profile/UserProfileView';
+import SellerProfile from './components/Profile/SellerProfile';
 import WishlistPage from './components/Wishlist/WishlistPage';
 import LoginForm from './components/Auth/LoginForm';
 
@@ -44,6 +45,7 @@ function AppContent() {
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/user/:userId" element={<UserProfileView />} />
+            <Route path="/seller/:sellerId" element={<SellerProfile />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
             <Route 
               path="/wishlist" 
